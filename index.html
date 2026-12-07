@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wall of Galleries</title>
+<meta name="description" content="The world's art galleries on one wall and one map: national galleries, contemporary spaces, photography, sculpture parks and biennials, with the fairs, festivals and free days to visit them. Free, works offline.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Wall of Galleries"><meta property="og:title" content="Wall of Galleries: the world's art galleries and when to visit">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3f3d9e">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="fbar">
+  <div class="brand">
+    <b><a class="home" href="#wall"><img class="lgm" src="assets/logo.svg" alt="" width="24" height="24"><span class="swap" aria-hidden="true">Wall</span><span class="visually-hidden">Wall</span>&nbsp;of Galleries</a></b>
+    <span class="bt">Art galleries of the world, and when to visit</span>
+    <label class="find"><span class="visually-hidden">Search galleries, places and events</span><input type="search" id="q" placeholder="Search galleries, cities, events…" autocomplete="off"></label>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#wall">Wall</a><a href="#map">Map</a><a href="#events">Events</a><a href="#about">About</a>
+  </nav>
+  <div class="fb-l" id="kinds" role="group" aria-label="Kind of gallery"></div>
+</header>
+<p class="empty" id="loading" role="status">Opening the galleries…</p>
+
+<main class="view" id="wall" hidden>
+  <div class="top">
+    <h1>The world’s art galleries, on one wall</h1>
+    <p class="sub">National galleries, contemporary spaces, photography, sculpture parks, artist-run spaces and biennials, with the fairs, festivals and free days when anyone can walk in. Tap a frame to open it.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll-y"><div id="boxes"></div></div>
+</main>
+
+<main class="view" id="map" hidden>
+  <div class="mapbar">
+    <p class="sub" id="map-note"></p>
+    <label class="ws"><input type="checkbox" id="world-toggle" checked> Every art gallery on Wikidata</label>
+  </div>
+  <div class="mapgrid">
+    <div class="mapwrap" id="mapwrap">
+      <svg id="svg" class="map" role="img" aria-label="World map of art galleries"></svg>
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Show the whole world">⌂</button></div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <aside class="inview"><h5 id="inview-title">In view</h5><ol id="inview"></ol></aside>
+  </div>
+</main>
+
+<main class="view" id="events" hidden>
+  <div class="top">
+    <h1>When to visit</h1>
+    <p class="sub">Biennials, art fairs, gallery weekends and days that come round every year, from this month on, then the free days, tours and late openings at any time. Months are the usual month, and biennials skip years: check the gallery’s own page for this year’s dates.</p>
+  </div>
+  <div class="scroll-y"><div id="months"></div><h2 class="vh">Any time</h2><div id="anytime"></div></div>
+</main>
+
+<main class="view" id="about" hidden>
+  <div class="scroll-y prose">
+    <h1>About Wall of Galleries</h1>
+    <p>Art galleries are where most people first meet art in person, and many of them are free. This guide puts them on one wall and one map, with the biennials, art fairs, gallery weekends, free days and late openings when you can walk in.</p>
+    <p>It is the companion to <a href="https://omshivaprakash.github.io/filmfest-guide/">FilmFest Guide</a>, <a href="https://omshivaprakash.github.io/litfest-speaker-guide/">LitFest Guide</a> and <a href="https://omshivaprakash.github.io/wall-of-archives/">Wall of Archives</a>, and is built the same way: free, no account, no ads, and it keeps working without internet after your first visit.</p>
+    <h2>Two layers</h2>
+    <p><b>The wall</b> is a hand-picked list of <span id="n-wall"></span> galleries, biennials and sculpture parks in <span id="n-countries"></span> countries, each with what it shows and when to visit. <b>The map</b> adds every art gallery on Wikidata that has a location (<span id="n-world"></span>), refreshed every week.</p>
+    <h2>Can I trust it?</h2>
+    <p>Mostly, with care. Event months are the usual month, not this year’s dates, unless a date is shown. Biennials and triennials skip years. Free days and opening hours change: the gallery’s own site is always the final word. Locations are city or building level. Wikidata entries are added by volunteers, so some are misplaced, closed or duplicated.</p>
+    <h2>Open data</h2>
+    <p>The wall is open data under CC BY 4.0 in <code>data/galleries.json</code>. The world layer comes from Wikidata (CC0). Country outlines are Natural Earth (public domain).</p>
+    <h2>Add a gallery</h2>
+    <p>Missing a gallery, or an event? Add it on Wikidata and it will reach the map within a week, or open an issue or pull request on the project’s GitHub repository to add it to the wall.</p>
+  </div>
+</main>
+</div>
+
+<dialog id="detail" aria-labelledby="d-name"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div id="detail-content"></div></dialog>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
