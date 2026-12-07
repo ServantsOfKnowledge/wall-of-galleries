@@ -1,12 +1,12 @@
 /* VOICE: calm gallery guide, same family as FilmFest Guide, LitFest Guide and Wall of Archives.
    IDEA: a hang of framed works on a gallery wall, each with its wall label, and a map table to spread them on.
    PICTURE: the wall of framed labels, and the large zoomable world map of every gallery.
-   COLOUR and TYPE: white wall, ink, frame grey, one deep indigo accent; Fraunces for labels, Inter for text.
+   COLOUR and TYPE: white wall, ink, frame grey, one deep ochre accent; Fraunces for labels, Inter for text.
    LAYOUT: one screen per view like the sister guides; header, tabs, kind chips, then the view scrolls inside. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #121416); --surface: light-dark(#f4f3ef, #1c1f22); --fg: light-dark(#1b1d22, #eceae4); --muted: light-dark(#5d626d, #a3a7ae);
-  --line: light-dark(#e2dfd7, #2d3136); --accent: light-dark(#3f3d9e, #a9a7f0); --tint: light-dark(#ecebfa, #22213f); --land: light-dark(#e8e6df, #262a2e); --sea: light-dark(#f7f9f9, #15181a);
+  --line: light-dark(#e2dfd7, #2d3136); --accent: light-dark(#8a5a12, #e3b867); --tint: light-dark(#f6eedc, #33280f); --land: light-dark(#e8e6df, #262a2e); --sea: light-dark(#f7f9f9, #15181a);
   --national: #1d4ed8; --contemporary: #be185d; --biennale: #c2410c; --photo: #7c3aed; --outdoor: #047857; --artistrun: #b45309; --commercial: #475569; --gallery: #9ca3af;
   --display: "Fraunces", Georgia, serif; --body: "Inter", system-ui, sans-serif;
 }
@@ -153,3 +153,10 @@ dialog li .when { margin-left: auto; font-size: 12.5px; color: var(--muted); whi
 .wlist li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .wlist span { color: var(--muted); font-size: 12px; }
 .wdot { background: var(--muted); }
+
+/* flip tiles: hover a tile to see its story, as on the other walls */
+.box .back { position: absolute; inset: -1px; border-radius: 2px; background: var(--accent); color: var(--bg); padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px; opacity: 0; transform: perspective(500px) rotateY(-90deg); transition: transform .3s, opacity .2s; pointer-events: none; }
+.box .back b { font: 800 1.5rem/1 var(--display); }
+.box .back span { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+@media (hover: hover) { .box:hover .back { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .box .back { transition: none; } }
