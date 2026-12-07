@@ -24,6 +24,13 @@
     <a href="#wall">Wall</a><a href="#map">Map</a><a href="#events">Events</a><a href="#about">About</a>
   </nav>
   <div class="fb-l" id="kinds" role="group" aria-label="Kind of gallery"></div>
+  <div class="places" id="places" role="group" aria-label="Find galleries by place">
+    <select id="f-country" aria-label="Country"></select><select id="f-state" aria-label="State or province"></select><select id="f-city" aria-label="City or town"></select>
+    <button type="button" class="fchip near" id="near-me">📍 Near me</button>
+    <select id="f-radius" aria-label="Distance from you" hidden><option value="5">within 5 km</option><option value="10">within 10 km</option><option value="25">within 25 km</option><option value="50">within 50 km</option><option value="100">within 100 km</option><option value="250">within 250 km</option></select>
+    <button type="button" class="fchip" id="f-clear" hidden>Clear place ×</button>
+    <span class="note" id="place-note" role="status"></span>
+  </div>
 </header>
 <p class="empty" id="loading" role="status">Opening the galleries…</p>
 
@@ -40,6 +47,7 @@
   <div class="mapbar">
     <p class="sub" id="map-note"></p>
     <label class="ws"><input type="checkbox" id="world-toggle" checked> Every art gallery on Wikidata</label>
+    <button type="button" class="near" id="near">📍 Galleries near me</button>
   </div>
   <div class="mapgrid">
     <div class="mapwrap" id="mapwrap">

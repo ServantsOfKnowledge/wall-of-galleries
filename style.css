@@ -139,3 +139,17 @@ dialog li .when { margin-left: auto; font-size: 12.5px; color: var(--muted); whi
   .shelf { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .box, .swap { transition: none; } .box:hover { transform: none; } }
+.map .me { fill: #e11d48; stroke: #fff; stroke-width: 2; }
+.near { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lnk { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; text-align: left; }
+
+/* Find by place: country, state, city, near me */
+.places { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+.places select { flex: 0 0 auto; height: 34px; max-width: 44vw; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; background: var(--bg); color: var(--fg); font: 600 13px var(--body); }
+.places select:disabled { opacity: .5; }
+.places .note { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.wd { margin-top: 12px; }
+.wlist { list-style: none; margin: 0; padding: 0; columns: 18em; column-gap: 20px; font-size: 13.5px; }
+.wlist li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.wlist span { color: var(--muted); font-size: 12px; }
+.wdot { background: var(--muted); }
