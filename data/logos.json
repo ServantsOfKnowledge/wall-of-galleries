@@ -1,1 +1,226 @@
-{}
+{
+"1shanthi": {
+"from": "https://1shanthiroad.com/wp-content/uploads/2019/07/logo1.gif",
+"src": "assets/logos/1shanthi.gif"
+},
+"aag": {
+"from": "https://www.aucklandartgallery.com/favicon.ico",
+"src": "assets/logos/aag.ico"
+},
+"agnsw": {
+"from": "https://www.artgallery.nsw.gov.au/favicon.ico",
+"src": "assets/logos/agnsw.ico"
+},
+"bengal": {
+"from": "https://bengalfoundation.org/wp-content/uploads/2018/03/Favicon-Black-BF-1.png",
+"src": "assets/logos/bengal.png"
+},
+"biennale-venezia": {
+"from": "https://static.labiennale.org/apple-touch-icon.png",
+"src": "assets/logos/biennale-venezia.png"
+},
+"bos": {
+"from": "https://www.biennaleofsydney.art/apple-touch-icon.png",
+"src": "assets/logos/bos.png"
+},
+"broad": {
+"from": "https://www.thebroad.org/themes/custom/broad/images/favicons/apple-touch-icon.png",
+"src": "assets/logos/broad.png"
+},
+"chemould": {
+"from": "https://www.gallerychemould.com/usr/images/preferences/1631782543.ico",
+"src": "assets/logos/chemould.ico"
+},
+"dag": {
+"from": "https://d2md03go796vyw.cloudfront.net/media/favicon/stores/1/favicon.ico",
+"src": "assets/logos/dag.ico"
+},
+"darat": {
+"from": "https://daratalfunun.org/wp-content/uploads/2020/11/favicon.ico",
+"src": "assets/logos/darat.ico"
+},
+"dia": {
+"from": "https://www.diaart.org/skins/dia/img/icons/apple-touch-icon-152x152.png",
+"src": "assets/logos/dia.png"
+},
+"documenta": {
+"from": "https://documenta.de/assets/images/favicon/light/apple-touch-icon.png?v=20260413",
+"src": "assets/logos/documenta.png"
+},
+"experimenter": {
+"from": "https://experimenter.in/usr/images/preferences/2021-experimenter-logos-for-website_experimenter-e-favicon.ico",
+"src": "assets/logos/experimenter.ico"
+},
+"fotografiska": {
+"from": "https://www.fotografiska.com/favicon.ico",
+"src": "assets/logos/fotografiska.ico"
+},
+"goodman": {
+"from": "https://goodman-gallery.com/favicon/favicon.svg",
+"src": "assets/logos/goodman.svg"
+},
+"guggenheim-venezia": {
+"from": "https://www.guggenheim-venice.it/apple-touch-icon.png?v=2",
+"src": "assets/logos/guggenheim-venezia.png"
+},
+"gwangju": {
+"from": "https://www.gwangjubiennale.org/resources/favicon.ico",
+"src": "assets/logos/gwangju.ico"
+},
+"hamburger": {
+"from": "https://www.smb.museum/_assets/039206741bf4587f2033bb29864a8b5a/img/favicon.ico",
+"src": "assets/logos/hamburger.ico"
+},
+"inhotim": {
+"from": "https://www.inhotim.org.br/wp-content/uploads/2021/03/cropped-favicon-sitev4-1-1-180x180.png",
+"src": "assets/logos/inhotim.png"
+},
+"istanbul-modern": {
+"from": "https://www.istanbulmodern.org/assets/ico/apple-touch-icon.png",
+"src": "assets/logos/istanbul-modern.png"
+},
+"kmb": {
+"from": "https://www.kochimuzirisbiennale.org/favicon.ico?favicon.1819f692.ico",
+"src": "assets/logos/kmb.ico"
+},
+"knma": {
+"from": "https://www.knma.org/wp-content/themes/knma/favicon/apple-touch-icon.png",
+"src": "assets/logos/knma.png"
+},
+"kunsthalle-basel": {
+"from": "https://kunsthallebasel.ch/favicon/apple-touch-icon.png",
+"src": "assets/logos/kunsthalle-basel.png"
+},
+"kurimanzutto": {
+"from": "https://s3.amazonaws.com/files.collageplatform.com.prod/image_cache/favicon/application/5ee8d205bd3ab4ab008b4568/88b998a26068bc90ff554c7ce6cb7991.png",
+"src": "assets/logos/kurimanzutto.png"
+},
+"kw": {
+"from": "https://www.kw-berlin.de/apple-touch-icon.png",
+"src": "assets/logos/kw.png"
+},
+"lbf": {
+"from": "https://lahorebiennale.org/wp-content/uploads/2024/09/cropped-LBF-Logo-Home-180x180.png",
+"src": "assets/logos/lbf.png"
+},
+"macaal": {
+"from": "https://macaal.org/media/site/b54b2cbabc-1782630959/macaal-logo-180x.png",
+"src": "assets/logos/macaal.png"
+},
+"malba": {
+"from": "https://malba.org.ar/wp-content/uploads/2025/10/malba-favicon-64x64px.png",
+"src": "assets/logos/malba.png"
+},
+"map": {
+"from": "https://map-india.org/wp-content/uploads/2023/01/favicon-new.png",
+"src": "assets/logos/map.png"
+},
+"mona": {
+"from": "https://mona.net.au/apple-icon.png?170984e6eb9136bc",
+"src": "assets/logos/mona.png"
+},
+"mori": {
+"from": "https://www.mori.art.museum/favicon.ico",
+"src": "assets/logos/mori.ico"
+},
+"mplus": {
+"from": "https://www.mplus.org.hk/apple-touch-icon-152x152.png",
+"src": "assets/logos/mplus.png"
+},
+"naoshima": {
+"from": "https://benesse-artsite.jp/apple-touch-icon.png",
+"src": "assets/logos/naoshima.png"
+},
+"ng-london": {
+"from": "https://www.nationalgallery.org.uk/favicon.ico",
+"src": "assets/logos/ng-london.ico"
+},
+"ngs": {
+"from": "https://www.nationalgallery.sg/content/dam/nationalgallerysg/site-images/favicon.ico",
+"src": "assets/logos/ngs.ico"
+},
+"ngv": {
+"from": "https://www.ngv.vic.gov.au/wp-content/themes/NGV/favicons/apple-touch-icon.png",
+"src": "assets/logos/ngv.png"
+},
+"palais-tokyo": {
+"from": "https://palaisdetokyo.com/favicon.ico",
+"src": "assets/logos/palais-tokyo.ico"
+},
+"pinacoteca": {
+"from": "https://pinacoteca.org.br/apple-touch-icon.png?v=20231130",
+"src": "assets/logos/pinacoteca.png"
+},
+"psa": {
+"from": "https://www.powerstationofart.com/favicon.svg",
+"src": "assets/logos/psa.svg"
+},
+"reina-sofia": {
+"from": "https://www.museoreinasofia.es/favicon.png",
+"src": "assets/logos/reina-sofia.png"
+},
+"sang": {
+"from": "https://www.iziko.org.za/wp-content/uploads/2021/12/favicon.jpg",
+"src": "assets/logos/sang.jpg"
+},
+"serpentine": {
+"from": "https://www.serpentinegalleries.org/content/themes/serpentine-galleries/dist/touchicons/apple-touch-icon.png",
+"src": "assets/logos/serpentine.png"
+},
+"sharjah": {
+"from": "https://www.sharjahart.org/apple-touch-icon.png?v=2",
+"src": "assets/logos/sharjah.png"
+},
+"storm-king": {
+"from": "https://stormking.org/wp-content/uploads/2021/01/cropped-2021_SKAC_Favicon_Alt-01-180x180.png",
+"src": "assets/logos/storm-king.png"
+},
+"studio-museum": {
+"from": "https://www.studiomuseum.org/favicon/apple-touch-icon.png",
+"src": "assets/logos/studio-museum.png"
+},
+"tate-modern": {
+"from": "https://www.tate.org.uk/favicon.ico",
+"src": "assets/logos/tate-modern.ico"
+},
+"tfam": {
+"from": "https://www.tfam.museum/images/touch-icon-ipad-retina.png",
+"src": "assets/logos/tfam.png"
+},
+"tpg": {
+"from": "https://thephotographersgallery.org.uk/themes/pippip/favicon.ico",
+"src": "assets/logos/tpg.ico"
+},
+"tretyakov": {
+"from": "https://www.tretyakovgallery.ru/favicon/apple-icon-76x76.png",
+"src": "assets/logos/tretyakov.png"
+},
+"ucca": {
+"from": "https://ucca.org.cn/storage/public/images/3/ha68fe-23f066-25d07f.114.png",
+"src": "assets/logos/ucca.png"
+},
+"uffizi": {
+"from": "https://www.datocms-assets.com/103094/1696254803-favicon_uffizi.png?auto=format&h=192&w=192",
+"src": "assets/logos/uffizi.png"
+},
+"whitechapel": {
+"from": "https://www.whitechapelgallery.org/wp-content/themes/whitechapel/assets/favicons/apple-touch-icon-180x180.png",
+"src": "assets/logos/whitechapel.png"
+},
+"whitney": {
+"from": "https://whitney.org/apple-touch-icon.png",
+"src": "assets/logos/whitney.png"
+},
+"ysp": {
+"from": "https://ysp.org.uk/apple-touch-icon.png",
+"src": "assets/logos/ysp.png"
+},
+"zacheta": {
+"from": "https://zacheta.art.pl/public/frontend/images/icon-180.png",
+"src": "assets/logos/zacheta.png"
+},
+"zeitz": {
+"from": "https://zeitzmocaa.museum/wp-content/uploads/2022/11/cropped-favicon-180x180.png",
+"src": "assets/logos/zeitz.png"
+}
+}

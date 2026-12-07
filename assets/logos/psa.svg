@@ -1,0 +1,14 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>
+    @media (prefers-color-scheme: dark) {
+      path {
+        fill: white;
+      }
+    }
+  </style>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1 11.0024H6V10.0024H1V11.0024Z" fill="#1A1919"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M7.02896 11.0024H8.02896V0H7.02896V11.0024Z" fill="#1A1919"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M9 11.0024H14V10.0024H9V11.0024Z" fill="#1A1919"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1 12.9995H14V11.9995H1V12.9995Z" fill="#1A1919"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1 14.9966H14V13.9966H1V14.9966Z" fill="#1A1919"/>
+</svg>
