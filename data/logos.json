@@ -11,6 +11,10 @@
 "from": "https://www.artgallery.nsw.gov.au/favicon.ico",
 "src": "assets/logos/agnsw.ico"
 },
+"arles": {
+"from": "https://www.rencontres-arles.com/images/arles-2026-favicon@2x.png",
+"src": "assets/logos/arles.png"
+},
 "bengal": {
 "from": "https://bengalfoundation.org/wp-content/uploads/2018/03/Favicon-Black-BF-1.png",
 "src": "assets/logos/bengal.png"
@@ -114,6 +118,10 @@
 "map": {
 "from": "https://map-india.org/wp-content/uploads/2023/01/favicon-new.png",
 "src": "assets/logos/map.png"
+},
+"mmca": {
+"from": "https://www.mmca.go.kr/asset/images/common/favicon.ico",
+"src": "assets/logos/mmca.ico"
 },
 "mona": {
 "from": "https://mona.net.au/apple-icon.png?170984e6eb9136bc",
