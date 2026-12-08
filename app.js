@@ -1,5 +1,16 @@
 {
 const KINDS = { national: 'Public and national', contemporary: 'Modern and contemporary', biennale: 'Biennials and festivals', photo: 'Photography', outdoor: 'Sculpture parks', artistrun: 'Artist-run and community', commercial: 'Commercial galleries', gallery: 'Other galleries' };
+// Wikidata files most places under the plain class (just "gallery"); these sort them by words in their name, first match wins, accents stripped.
+const OTHER = 'gallery', NAMED = [
+  ['photo', /photo|foto|camera|kamera|lens/i],
+  ['outdoor', /sculpture park|skulpturenpark|parco|park\b|garden|garten|jardin|jardim|outdoor|open-air|land art/i],
+  ['artistrun', /artist-run|artist run|artists'|kunstlerhaus|kunstlerbund|cooperativ|co-op|collective|kollektiv|society|societ|gesellschaft|verein|association|asociacion|associazione|guild|club|community|studios|atelier|workshop|werkstatt|project space|projektraum|projects?\b|space\b|espai|espace|espacio|spazio|raum\b|\blab\b|laboratori|residenc|centre for|center for|arts centre|arts center|art centre|art center|centro de arte|kulturzentrum|cultural cent|centre culturel|centro cultural|kulturhaus|oriel/i],
+  ['contemporary', /contemporar|zeitgenoss|modern|kunsthalle|kunstverein|kunsthal|konsthall|\bcca\b|\bica\b|new media|digital|video|neue|nouvelle/i],
+  ['national', /national|nacional|nazional|nationale|state|staatlich|municipal|municip|comunal|civica|civic|city|stadt|stadtisch|ville|ciudad|citta|town|county|regional|provincial|district|public|publica|pubblica|universit|college|academy|akademie|accademia|academia|school|institut|museum|museo|musee|muzeum|galerie (der|des) stadt|galerie mesta|galerija grada|art gallery of|(\p{Lu}\p{L}+ ){1,2}art gallery$|pinacot|ministry|council|kunstsammlung|landes/iu],
+  // Galleries named for a person ("Gladstone Gallery", "Galerie Krinzinger") are nearly always dealers; case matters here, so no i flag.
+  ['commercial', /[Ff]ine [Aa]rts?\b|[Dd]ealer|[Aa]uction|[Ee]ditions|\bLtd\b|GmbH|\bSrl\b|\bInc\b|\+|&|^(Galerie|Galeria|Galleria|Gallerie|Galleri|Gallery|Galerija|Galerija) (\p{Lu}[\p{L}'.-]+ ?){1,3}$|^(\p{Lu}[\p{L}'.-]+ ){1,3}(Gallery|Galleries|Galerie|Galleri)$/u],
+];
+const kindOf = n => (NAMED.find(([, re]) => re.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) || [OTHER])[0];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NE_NAME = { 'United States': 'United States of America', 'Vatican City': 'Vatican' };
 const ANY = [['free', 'Free to visit, and free days'], ['tour', 'Tours, talks, residencies and late openings'], ['online', 'Explore online'], ['', 'Exhibitions through the year']];
@@ -8,7 +19,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const col = k => `var(--${KINDS[k] ? k : 'gallery'})`;
 const px = lon => (lon + 180) / 360 * GEO.W, py = lat => (GEO.N - Math.max(GEO.S, Math.min(GEO.N, lat))) / (GEO.N - GEO.S) * GEO.H;
 const state = { kind: '', q: '', view: 'wall', country: '', st: '', city: '', near: null };
-let WV = [], WC = -1, WS = -1, WI = -1, refit = false;
+let WV = [], WC = -1, WS = -1, WI = -1, WK = -1, refit = false;
 let A = [], DAYS = [], WORLD = [], byId = {}, LOGOS = {};
 
 // Place filters: wall entries carry city and state; world rows carry them in the columns named in world.fields.
@@ -30,10 +41,11 @@ const ownTag = a => a.own === 'private' ? ' · private' : ' · public';
 const kindTag = k => `<span class="kindtag"><i class="dot" style="background:${col(k)}"></i>${esc(KINDS[k] || 'Gallery')}</span>`;
 
 function chips() {
-  const counts = {}; for (const a of A) counts[a.kind] = (counts[a.kind] || 0) + 1;
-  $('kinds').innerHTML = `<button type="button" class="fchip" data-k="" aria-pressed="${!state.kind}">All <small>${A.length}</small></button>` +
+  const counts = {}, onWall = new Set(A.map(a => a.wikidata)), world = WK < 0 ? [] : WORLD.filter(w => !onWall.has(w[4]));
+  for (const k of [...A.map(a => a.kind), ...world.map(w => w[WK])]) counts[k] = (counts[k] || 0) + 1;
+  $('kinds').innerHTML = `<button type="button" class="fchip" data-k="" aria-pressed="${!state.kind}">All <small>${(A.length + world.length).toLocaleString()}</small></button>` +
     ['public', 'private'].map(o => `<button type="button" class="fchip own" data-k="${o}" aria-pressed="${state.kind === o}">${o === 'public' ? 'Public' : 'Private'} <small>${A.filter(a => a.own === o).length}</small></button>`).join('') +
-    Object.keys(KINDS).filter(k => counts[k]).map(k => `<button type="button" class="fchip" data-k="${k}" aria-pressed="${state.kind === k}"><i style="background:${col(k)}"></i>${esc(KINDS[k])} <small>${counts[k]}</small></button>`).join('');
+    Object.keys(KINDS).filter(k => counts[k]).map(k => `<button type="button" class="fchip" data-k="${k}" aria-pressed="${state.kind === k}"><i style="background:${col(k)}"></i>${esc(KINDS[k])} <small>${counts[k].toLocaleString()}</small></button>`).join('');
 }
 
 function wall() {
@@ -162,8 +174,9 @@ function places() {
   $('f-state').disabled = $('f-city').disabled = !state.country;
   $('f-radius').hidden = !state.near; $('f-radius').value = state.near?.r || 25; $('f-clear').hidden = !placeOn();
 }
+function worldView() { WV = placeOn() || KINDS[state.kind] ? WORLD.filter(w => (!KINDS[state.kind] || w[WK] === state.kind) && placeOk(w[3], w[WS], w[WC], w[1], w[2])) : WORLD; }
 function placed() {
-  WV = placeOn() ? WORLD.filter(w => placeOk(w[3], w[WS], w[WC], w[1], w[2])) : WORLD;
+  worldView();
   places(); render(); worldD(); showMe();
   if (state.view === 'map') fitPlace(); else refit = placeOn();
 }
@@ -223,7 +236,23 @@ $('world-toggle').onchange = afterMove;
 new ResizeObserver(() => built && afterMove()).observe($('mapwrap'));
 
 /* ---- routing and events ---- */
-function render() { chips(); wall(); events(); dots(); }
+function render() { chips(); wall(); events(); dots(); document.querySelectorAll('.cards').forEach(hintScroll); }
+// Strips that scroll sideways get ‹ › buttons, shown only on the edge that has more; data-more names those edges.
+// The buttons are hidden from screen readers and Tab: Tab still reaches every item, and focus scrolls it into view.
+function hintScroll(strip) {
+  if (strip.dataset.more != null) return;
+  const arrows = [-1, 1].map(step => { const b = document.createElement('button'); b.type = 'button'; b.className = `more ${step < 0 ? 'prev' : 'next'}`; b.textContent = step < 0 ? '‹' : '›'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.onclick = () => strip.scrollBy({ left: step * strip.clientWidth * 0.7, behavior: 'smooth' }); return b; });
+  const update = () => {
+    if (!strip.contains(arrows[0])) strip.prepend(arrows[0]), strip.append(arrows[1]);
+    strip.dataset.more = [strip.scrollLeft > 2 && 'left', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2 && 'right'].filter(Boolean).join(' ');
+  };
+  strip.addEventListener('scroll', update, { passive: true });
+  strip.addEventListener('focusin', e => e.target.matches(':focus-visible') && e.target.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  new ResizeObserver(update).observe(strip);
+  new MutationObserver(update).observe(strip, { childList: true });
+  update();
+}
+['kinds', 'places'].forEach(id => hintScroll($(id))); hintScroll(document.querySelector('.tabs'));
 function route() {
   const h = location.hash.slice(1) || 'wall', open = h.startsWith('g-') && h.slice(2);
   state.view = ['wall', 'map', 'events', 'about'].includes(h) ? h : state.view;
@@ -237,7 +266,7 @@ function route() {
 }
 document.addEventListener('click', e => {
   const wb = e.target.closest('button[data-w]'); if (wb) { const w = WV.find(x => x[4] === wb.dataset.w); if (w) { toMap(); fly(px(w[2]), py(w[1]), GEO.W / 40); wpop(w); } return; }
-  const k = e.target.closest('.fchip'); if (k) { state.kind = k.dataset.k; render(); return; }
+  const k = e.target.closest('.fchip'); if (k) { state.kind = k.dataset.k; worldView(); render(); worldD(); return; }
   const f = e.target.closest('[data-focus]'); if (f) { $('detail').close(); const a = byId[f.dataset.focus]; setTimeout(() => { if (!built) { buildMap(); dots(); } focus(a); }, 0); return; }
   const b = e.target.closest('button[data-id]'); if (b) { if (state.view === 'map' && b.closest('.inview')) focus(byId[b.dataset.id]); detail(b.dataset.id); }
 });
@@ -248,7 +277,8 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 
 Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos]) => {
   LOGOS = logos;
-  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = world.galleries || []; WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image');
+  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = world.galleries || []; WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
+  if (WK >= 0) for (const w of WORLD) if (w[WK] === OTHER) w[WK] = kindOf(w[0]);
   byId = Object.fromEntries(A.map(a => [a.id, a]));
   $('n-wall').textContent = A.length; $('n-countries').textContent = new Set(A.map(a => a.country)).size;
   $('n-world').textContent = WORLD.length ? `${WORLD.length.toLocaleString()} as of ${world.retrieved}` : 'filled in by the weekly refresh';
