@@ -16,6 +16,8 @@ TYPES = {'image/png': 'png', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 
 MAX = 300_000
 # Their `url` is a page about them on another site, so that site's icon would be the wrong logo.
 NOT_THEIR_SITE = {'arango', 'pgsl', 'openspeaks', 'oki'}
+# Icons that are not the place's mark: WordPress's default, and site icons that are placeholders or blank tiles.
+NOT_A_LOGO = re.compile(r'/wp-includes/images/|apartheidmuseum\.org/favicons/|cinematheque\.fr/apple-touch-icon')
 
 
 class Icons(html.parser.HTMLParser):
@@ -100,7 +102,7 @@ def main(path):
             except Exception:
                 continue
             ext = kind_of(ctype, body, url)
-            if not ext or len(body) > MAX or len(body) < 100:
+            if NOT_A_LOGO.search(url) or not ext or len(body) > MAX or len(body) < 100:
                 continue
             px = pixels(ext, body)
             if px and (not best or px > best[0]):
@@ -109,7 +111,7 @@ def main(path):
                 break
         if not best:
             failed.append(a['id'])
-            if a['id'] in before and os.path.exists(before[a['id']]['src']):
+            if a['id'] in before and os.path.exists(before[a['id']]['src']) and not NOT_A_LOGO.search(before[a['id']]['from']):
                 out[a['id']] = before[a['id']]  # a site that is down this week keeps last week's logo
             continue
         _, ext, body, url = best
@@ -126,6 +128,7 @@ def main(path):
 
 if __name__ == '__main__':
     png = io.BytesIO(); Image.new('RGBA', (80, 80), (0, 0, 0, 255)).save(png, 'PNG')
+    assert NOT_A_LOGO.search('https://x.org/wp-includes/images/w-logo-blue-white-bg.png') and not NOT_A_LOGO.search('https://x.org/logo.png')
     assert pixels('png', png.getvalue()) == 80 and pixels('png', b'junk') == 0 and pixels('svg', b'<svg onload=x>') == 0
     if len(sys.argv) > 1:
         main(sys.argv[1])
