@@ -10,16 +10,17 @@ Runs in the weekly world-layer Action; when Wikidata can't be reached, the photo
 """
 import json, math, re, sys, time, urllib.parse, urllib.request
 
-UA = {'User-Agent': 'wall-of-guides-photos/1.0 (open data project)'}
+UA = {'User-Agent': 'wall-of-guides-photos/1.1 (open data project)'}
 
 
-def call(url, data=None, tries=3):
+def call(url, data=None, tries=5):
     for attempt in range(tries):
         try:
             return json.loads(urllib.request.urlopen(urllib.request.Request(url, data, {**UA, 'Accept': 'application/json, application/sparql-results+json'}), timeout=120).read())
         except Exception as error:
             print('photos: retry', error, file=sys.stderr)
-            time.sleep(10 * (attempt + 1))
+            wait = getattr(error, 'headers', None) and error.headers.get('Retry-After')  # 429s say how long to wait
+            time.sleep(int(wait) if wait and wait.isdigit() else 20 * (attempt + 1))
     return None
 
 
@@ -31,9 +32,11 @@ def images(qids):
         res = call('https://query.wikidata.org/sparql', urllib.parse.urlencode({'query': q}).encode())
         if res is None and i == 0:
             return None  # Wikidata unreachable from here
+        if res is None:
+            print('photos: skipped a batch', file=sys.stderr)
         for b in (res or {}).get('results', {}).get('bindings', []):
             got.setdefault(b['a']['value'].rsplit('/', 1)[1], file_name(b['img']['value']))
-        time.sleep(0.5)
+        time.sleep(2)
     return got
 
 
@@ -60,13 +63,16 @@ def match(entry, entities):
 
 def wall_photos(rows):
     api = 'https://www.wikidata.org/w/api.php?'
-    found = 0
+    found = tried = 0
     for a in rows:
         if a.get('lat') is None or a.get('approx'):
             continue
         hits = call(api + urllib.parse.urlencode({'action': 'wbsearchentities', 'search': a['name'], 'language': 'en', 'limit': 5, 'format': 'json'}))
+        tried += 1
         if hits is None:
-            return None
+            if tried == 1:
+                return None  # Wikidata unreachable from here
+            continue
         ids = [h['id'] for h in hits.get('search', [])]
         if not ids:
             continue
@@ -75,7 +81,7 @@ def wall_photos(rows):
         if m:
             a['wikidata'], a['photo'] = m
             found += 1
-        time.sleep(0.2)
+        time.sleep(1)
     return found
 
 
