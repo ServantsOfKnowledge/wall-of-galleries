@@ -3,8 +3,9 @@
     python3 tools/photos.py data/world-<things>.json data/<things>.json
 
 World rows: the Commons file Wikidata gives as the item's image (P18), in a new "image" column.
-Wall entries have no Wikidata id, so each name is searched on Wikidata and the first hit with an image
-and coordinates within 25 km of the entry is taken; the entry gets "photo" (a Commons file name) and "wikidata".
+Wall entries: each one's Wikidata item (its stored "wikidata" id, else a name search taking the first hit within
+25 km, or with exactly the same name when the entry has no exact spot) gives "photo" (P18, else interior P5775),
+"logo" (P154, used by tools/logos.py when the website has no good icon) and "url" (P856) where the entry has none.
 Only file names are stored; pages load the pictures from Commons, which hosts them under their own free licences.
 Runs in the weekly world-layer Action; when Wikidata can't be reached, the photos already in the files are kept.
 """
@@ -50,39 +51,58 @@ def km(la1, lo1, la2, lo2):
     return 12742 * math.asin(math.sqrt(h))
 
 
+def claim(e, prop):
+    vals = [c['mainsnak'].get('datavalue', {}).get('value') for c in e.get('claims', {}).get(prop, []) if c.get('rank') != 'deprecated']
+    return next((v for v in vals if v), None)
+
+
 def match(entry, entities):
-    """First search hit that has an image and sits within 25 km of the entry."""
-    for e in entities:
-        claims = e.get('claims', {})
-        img = [c['mainsnak'].get('datavalue', {}).get('value') for c in claims.get('P18', [])]
-        pos = [c['mainsnak'].get('datavalue', {}).get('value') for c in claims.get('P625', [])]
-        if img and img[0] and any(p and km(entry['lat'], entry['lon'], p['latitude'], p['longitude']) < 25 for p in pos):
-            return e['id'], img[0]
-    return None
+    """The search hit that is this place: within 25 km, or the same name when the entry has no exact spot; one with a photo first."""
+    def near(e):
+        pos = [c['mainsnak'].get('datavalue', {}).get('value') for c in e.get('claims', {}).get('P625', [])]
+        if entry.get('lat') is not None and not entry.get('approx') and any(p and km(entry['lat'], entry['lon'], p['latitude'], p['longitude']) < 25 for p in pos):
+            return True
+        label = (e.get('labels', {}).get('en') or {}).get('value', '')
+        return (entry.get('approx') or entry.get('lat') is None or not pos) and label.casefold() == entry['name'].casefold()
+    hits = [e for e in entities if e.get('id') and near(e)]
+    return next((e for e in hits if claim(e, 'P18')), hits[0] if hits else None)
+
+
+def apply(entry, e):
+    entry['wikidata'] = e['id']
+    for key, prop in (('photo', 'P18'), ('photo', 'P5775'), ('logo', 'P154')):
+        v = claim(e, prop)
+        if v and not (key == 'photo' and entry.get('photo') and prop != 'P18'):
+            entry[key] = v
+    site = claim(e, 'P856')
+    if site and not entry.get('url') and re.match(r'https?://', site):
+        entry['url'] = site
 
 
 def wall_photos(rows):
     api = 'https://www.wikidata.org/w/api.php?'
-    found = tried = 0
+    get = lambda ids: (call(api + urllib.parse.urlencode({'action': 'wbgetentities', 'ids': '|'.join(ids), 'props': 'claims|labels', 'languages': 'en', 'format': 'json'})) or {}).get('entities', {})
+    known = [a for a in rows if a.get('wikidata')]
+    ents = {}
+    for i in range(0, len(known), 50):
+        ents.update(get([a['wikidata'] for a in known[i:i + 50]]))
+    if known and not ents:
+        return None  # Wikidata unreachable from here
+    for a in known:
+        if a['wikidata'] in ents:
+            apply(a, ents[a['wikidata']])
     for a in rows:
-        if a.get('lat') is None or a.get('approx'):
+        if a.get('wikidata'):
             continue
-        hits = call(api + urllib.parse.urlencode({'action': 'wbsearchentities', 'search': a['name'], 'language': 'en', 'limit': 5, 'format': 'json'}))
-        tried += 1
-        if hits is None:
-            if tried == 1:
-                return None  # Wikidata unreachable from here
-            continue
-        ids = [h['id'] for h in hits.get('search', [])]
-        if not ids:
-            continue
-        ents = call(api + urllib.parse.urlencode({'action': 'wbgetentities', 'ids': '|'.join(ids), 'props': 'claims', 'format': 'json'})) or {}
-        m = match(a, [ents.get('entities', {}).get(i, {}) for i in ids])
-        if m:
-            a['wikidata'], a['photo'] = m
-            found += 1
+        hits = call(api + urllib.parse.urlencode({'action': 'wbsearchentities', 'search': a['name'], 'language': 'en', 'limit': 7, 'format': 'json'}))
+        ids = [h['id'] for h in (hits or {}).get('search', [])]
+        if ids:
+            got = get(ids)
+            m = match(a, [got.get(i, {}) for i in ids])
+            if m:
+                apply(a, m)
         time.sleep(1)
-    return found
+    return sum(1 for a in rows if a.get('photo'))
 
 
 def annotate(path):
@@ -108,7 +128,7 @@ def annotate(path):
         found = wall_photos(rows)
         if found is None:
             return print(path, 'Wikidata unreachable: photos kept')
-        print(path, f'{found} of {len(rows)} wall entries with a photo')
+        print(path, f"{found} of {len(rows)} wall entries with a photo, {sum(1 for a in rows if a.get('url'))} with a website, {sum(1 for a in rows if a.get('logo'))} with a Wikidata logo")
     json.dump(data, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
 
 
@@ -116,6 +136,10 @@ if __name__ == '__main__':
     assert file_name('http://commons.wikimedia.org/wiki/Special:FilePath/National%20Archives_of%20India.jpg') == 'National Archives of India.jpg'
     near = {'claims': {'P18': [{'mainsnak': {'datavalue': {'value': 'a.jpg'}}}], 'P625': [{'mainsnak': {'datavalue': {'value': {'latitude': 28.62, 'longitude': 77.22}}}}]}, 'id': 'Q1'}
     far = {**near, 'id': 'Q2', 'claims': {**near['claims'], 'P625': [{'mainsnak': {'datavalue': {'value': {'latitude': 51.5, 'longitude': 0}}}}]}}
-    assert match({'lat': 28.6143, 'lon': 77.2167}, [far, near]) == ('Q1', 'a.jpg')
+    assert match({'name': 'x', 'lat': 28.6143, 'lon': 77.2167}, [far, near])['id'] == 'Q1'
+    web = {'id': 'Q3', 'labels': {'en': {'value': 'Open Library'}}, 'claims': {'P856': [{'mainsnak': {'datavalue': {'value': 'https://openlibrary.org/'}}}]}}
+    assert match({'name': 'open library', 'lat': 0, 'lon': 0, 'approx': 'country'}, [far, web])['id'] == 'Q3'
+    e = {'name': 'x'}; apply(e, {**near, 'claims': {**near['claims'], **web['claims']}})
+    assert e == {'name': 'x', 'wikidata': 'Q1', 'photo': 'a.jpg', 'url': 'https://openlibrary.org/'}
     for p in sys.argv[1:]:
         annotate(p)
