@@ -39,6 +39,10 @@
 "from": "https://www.thebroad.org/themes/custom/broad/images/favicons/apple-touch-icon.png",
 "src": "assets/logos/broad.png"
 },
+"cca-lagos": {
+"from": "https://ccalagos.org/wp-content/uploads/2021/08/cropped-cca-logo-brown-yellow-180x180.png",
+"src": "assets/logos/cca-lagos.png"
+},
 "chemould": {
 "from": "https://www.gallerychemould.com/usr/images/preferences/1631782543.ico",
 "src": "assets/logos/chemould.ico"
@@ -46,6 +50,10 @@
 "dag": {
 "from": "https://d2md03go796vyw.cloudfront.net/media/favicon/stores/1/favicon.ico",
 "src": "assets/logos/dag.ico"
+},
+"dakart": {
+"from": "https://biennaledakar.org/wp-content/uploads/2026/10/cropped-WhatsApp-Image-2026-10-04-at-15.55.28-1-180x180.jpeg",
+"src": "assets/logos/dakart.jpg"
 },
 "darat": {
 "from": "https://daratalfunun.org/wp-content/uploads/2020/11/favicon.ico",
@@ -99,6 +107,10 @@
 "from": "https://jehangirartgallery.com/public/uploads/favicon.png",
 "src": "assets/logos/jehangir.png"
 },
+"kcp": {
+"from": "https://www.kcp.org.in/wp-content/uploads/2024/10/KCP-Icon-300x300.png",
+"src": "assets/logos/kcp.png"
+},
 "kmb": {
 "from": "https://www.kochimuzirisbiennale.org/favicon.ico?favicon.1819f692.ico",
 "src": "assets/logos/kmb.ico"
@@ -126,6 +138,10 @@
 "louisiana": {
 "from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Louisiana_Museum_of_Modern_Art_logo.svg/330px-Louisiana_Museum_of_Modern_Art_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
 "src": "assets/logos/louisiana.png"
+},
+"lwac": {
+"from": "https://lionelwendt.org/apple-touch-icon.png",
+"src": "assets/logos/lwac.png"
 },
 "macaal": {
 "from": "https://macaal.org/media/site/b54b2cbabc-1782630959/macaal-logo-180x.png",
@@ -156,7 +172,7 @@
 "src": "assets/logos/mori.ico"
 },
 "mplus": {
-"from": "https://www.mplus.org.hk/apple-touch-icon-152x152.png",
+"from": "https://icons.duckduckgo.com/ip3/www.mplus.org.hk.ico",
 "src": "assets/logos/mplus.png"
 },
 "naoshima": {
@@ -192,8 +208,8 @@
 "src": "assets/logos/ngv.png"
 },
 "nubuke": {
-"from": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Nubuke_Foundation_Logo.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
-"src": "assets/logos/nubuke.png"
+"from": "https://freight.cargo.site/t/original/i/L2367515310466075223804133821102/Nubuke_Cedar-Wood-Red2x-Favicon-Square.ico",
+"src": "assets/logos/nubuke.ico"
 },
 "palais-tokyo": {
 "from": "https://palaisdetokyo.com/favicon.ico",
@@ -222,6 +238,10 @@
 "sharjah": {
 "from": "https://www.sharjahart.org/apple-touch-icon.png?v=2",
 "src": "assets/logos/sharjah.png"
+},
+"siddhartha": {
+"from": "https://www.siddharthaartgallery.com/wp-content/uploads/2026/01/cropped-favicon-180x180.png",
+"src": "assets/logos/siddhartha.png"
 },
 "storm-king": {
 "from": "https://stormking.org/wp-content/uploads/2021/01/cropped-2021_SKAC_Favicon_Alt-01-180x180.png",
