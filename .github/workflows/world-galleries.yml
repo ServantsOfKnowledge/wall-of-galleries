@@ -2,7 +2,7 @@ name: world-galleries
 on:
   schedule: [{ cron: '37 4 * * 1' }]   # UTC, weekly
   push:
-    branches: [main, claude/project-thread-94njka]
+    branches: [main]
     paths: ['tools/world_galleries.py', 'tools/places.py', 'tools/photos.py', 'tools/logos.py', '.github/workflows/world-galleries.yml']
   workflow_dispatch:
 permissions: { contents: write }
