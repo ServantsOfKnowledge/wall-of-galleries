@@ -30,8 +30,11 @@ const placeOn = () => !!(state.country || state.near);
 const placeOk = (country, st, city, lat, lon) => (!state.country || ctry(country) === state.country) && (!state.st || st === state.st) && (!state.city || city === state.city) && (!state.near || (lat != null && km(state.near.lat, state.near.lon, lat, lon) <= state.near.r));
 const dist = (lat, lon) => state.near && lat != null ? km(state.near.lat, state.near.lon, lat, lon) : null;
 const kmTag = (lat, lon) => { const d = dist(lat, lon); return d == null ? '' : ` · ${d < 10 ? d.toFixed(1) : Math.round(d)} km`; };
-const matches = a => placeOk(a.country, a.state, cityOf(a), a.approx ? null : a.lat, a.lon) && (!state.kind || a.kind === state.kind || a.own === state.kind) && (!state.q || [a.name, a.city, a.country, a.about, ...a.events.map(e => e.t)].join(' ').toLowerCase().includes(state.q));
-const shown = () => A.filter(matches);
+// Every count (chips, home stats, map headline, lists) comes from these two filters, so they always agree.
+// World rows already on the wall are dropped at load, so nothing is counted twice.
+const matches = (a, kind = state.kind) => placeOk(a.country, a.state, cityOf(a), a.approx ? null : a.lat, a.lon) && (!kind || a.kind === kind || a.own === kind) && (!state.q || [a.name, a.city, a.country, a.about, ...a.events.map(e => e.t)].join(' ').toLowerCase().includes(state.q));
+const wMatches = (w, kind = state.kind) => (!kind || w[WK] === kind) && placeOk(w[3], w[WS], w[WC], w[1], w[2]) && (!state.q || w[0].toLowerCase().includes(state.q));
+const shown = () => A.filter(a => matches(a));
 const nextMonth = a => { const now = new Date().getMonth() + 1, ms = a.events.map(e => e.m).filter(Boolean); return ms.length ? ms.sort((x, y) => ((x - now + 12) % 12) - ((y - now + 12) % 12))[0] : null; };
 const place = a => a.city === a.country ? esc(a.country) : `${esc(a.city)}, ${esc(a.country)}`;
 // A photo of the place from Wikimedia Commons (file name from Wikidata, via tools/photos.py); hidden if it fails to load.
@@ -41,24 +44,24 @@ const ownTag = a => a.own === 'private' ? ' · private' : ' · public';
 const kindTag = k => `<span class="kindtag"><i class="dot" style="background:${col(k)}"></i>${esc(KINDS[k] || 'Gallery')}</span>`;
 
 function chips() {
-  const counts = {}, onWall = new Set(A.map(a => a.wikidata)), world = WK < 0 ? [] : WORLD.filter(w => !onWall.has(w[4]));
-  for (const k of [...A.map(a => a.kind), ...world.map(w => w[WK])]) counts[k] = (counts[k] || 0) + 1;
-  $('kinds').innerHTML = `<button type="button" class="fchip" data-k="" aria-pressed="${!state.kind}">All <small>${(A.length + world.length).toLocaleString()}</small></button>` +
-    ['public', 'private'].map(o => `<button type="button" class="fchip own" data-k="${o}" aria-pressed="${state.kind === o}">${o === 'public' ? 'Public' : 'Private'} <small>${A.filter(a => a.own === o).length}</small></button>`).join('') +
+  const counts = {}, wall = A.filter(a => matches(a, '')), world = WORLD.filter(w => wMatches(w, ''));
+  for (const k of [...wall.map(a => a.kind), ...world.map(w => w[WK])]) counts[k] = (counts[k] || 0) + 1;
+  $('kinds').innerHTML = `<button type="button" class="fchip" data-k="" aria-pressed="${!state.kind}">All <small>${(wall.length + world.length).toLocaleString()}</small></button>` +
+    ['public', 'private'].map(o => `<button type="button" class="fchip own" data-k="${o}" aria-pressed="${state.kind === o}">${o === 'public' ? 'Public' : 'Private'} <small>${wall.filter(a => a.own === o).length}</small></button>`).join('') +
     Object.keys(KINDS).filter(k => counts[k]).map(k => `<button type="button" class="fchip" data-k="${k}" aria-pressed="${state.kind === k}"><i style="background:${col(k)}"></i>${esc(KINDS[k])} <small>${counts[k].toLocaleString()}</small></button>`).join('');
 }
 
 function wall() {
   const list = shown(), regions = [...new Set(A.map(a => a.region))];
   const events = list.reduce((n, a) => n + a.events.length, 0);
-  $('kpis').innerHTML = [[WORLD.length ? WV.length.toLocaleString() : '—', WORLD.length ? 'galleries on the world map' : 'world map layer: refreshed weekly'], [list.length, 'galleries on the wall'], [new Set(list.map(a => a.country)).size, 'countries'], [events, 'events and ways to visit']]
+  $('kpis').innerHTML = [[WORLD.length ? (WV.length + list.length).toLocaleString() : '—', WORLD.length ? 'galleries on the world map' : 'world map layer: refreshed weekly'], [list.length, 'galleries on the wall'], [new Set(list.map(a => a.country)).size, 'countries'], [events, 'events and ways to visit']]
     .map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const box = a => { const m = nextMonth(a);
     return `<button type="button" class="box" data-id="${esc(a.id)}"><span class="lbl">${logo(a, 'lg')}<span class="nm">${esc(a.name)}</span><span class="pl">${place(a)}${kmTag(a.approx ? null : a.lat, a.lon)}${a.founded ? ' · since ' + esc(a.founded) : ''}</span></span><span class="ft">${kindTag(a.kind)}<span class="nx">${m ? esc(MONTHS[m - 1].slice(0, 3)) : esc(a.events.length + ' way' + (a.events.length > 1 ? 's' : '') + ' in')}</span></span><span class="back" aria-hidden="true">${a.founded ? `<b>since ${esc(a.founded)}</b>` : ''}<span>${esc(a.about)}</span></span></button>`; };
   $('boxes').innerHTML = (list.length ? state.near ? `<h2 class="region">Nearest first <small>${list.length}</small></h2><div class="shelf">${[...list].sort((x, y) => dist(x.lat, x.lon) - dist(y.lat, y.lon)).map(box).join('')}</div>` : regions.map(r => {
     const rs = list.filter(a => a.region === r).sort((x, y) => x.country.localeCompare(y.country) || x.name.localeCompare(y.name));
     return rs.length ? `<h2 class="region">${esc(r)} <small>${rs.length}</small></h2><div class="shelf">${rs.map(box).join('')}</div>` : '';
-  }).join('') : (placeOn() ? '<p class="empty">No gallery on the wall here yet.</p>' : '<p class="empty">No gallery matches. Clear the search or pick All.</p>')) + wlist();
+  }).join('') : (placeOn() ? '<p class="empty">No gallery on the wall here yet.</p>' : (KINDS[state.kind] && WV.length ? '<p class="empty">None on the wall yet. The ones on Wikidata are listed below.</p>' : '<p class="empty">No gallery matches. Clear the search or pick All.</p>'))) + wlist();
 }
 
 function events() {
@@ -165,9 +168,9 @@ function nearMe() {
 $('near').onclick = nearMe; $('near-me').onclick = nearMe;
 function worldD() { if (built) worldPath.setAttribute('d', WV.map(w => `M${px(w[2]).toFixed(1)} ${py(w[1]).toFixed(1)}h0`).join('')); }
 function wlist() {
-  if (!placeOn() || !WV.length) return '';
+  if (!(placeOn() || KINDS[state.kind]) || !WV.length) return '';
   const l = state.near ? [...WV].sort((x, y) => dist(x[1], x[2]) - dist(y[1], y[2])) : [...WV].sort((x, y) => x[0].localeCompare(y[0]));
-  return `<section class="wd"><h2 class="region">On Wikidata <small>${WV.length.toLocaleString()}</small></h2><ol class="wlist">${l.slice(0, 300).map(w => `<li><a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">${esc(w[0])}</a> <span>${esc([w[WC], w[WS]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span></li>`).join('')}</ol>${WV.length > 300 ? '<p class="sub">The first 300. Pick a state or a city, or open the <a href="#map">map</a>, to see the rest.</p>' : ''}</section>`;
+  return `<section class="wd"><h2 class="region">On Wikidata <small>${WV.length.toLocaleString()}</small></h2><ol class="wlist">${l.slice(0, 300).map(w => `<li><a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">${esc(w[0])}</a> <span>${esc([w[WC], w[WS], state.country ? '' : w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span></li>`).join('')}</ol>${WV.length > 300 ? '<p class="sub">The first 300. Pick a state or a city, or open the <a href="#map">map</a>, to see the rest.</p>' : ''}</section>`;
 }
 function places() {
   const all = [...A.map(a => [ctry(a.country), a.state || '', cityOf(a)]), ...WORLD.map(w => [ctry(w[3]), w[WS] || '', w[WC] || ''])];
@@ -180,10 +183,9 @@ function places() {
   $('f-state').disabled = $('f-city').disabled = !state.country;
   $('f-radius').hidden = !state.near; $('f-radius').value = state.near?.r || 25; $('f-clear').hidden = !placeOn();
 }
-function worldView() { WV = placeOn() || KINDS[state.kind] ? WORLD.filter(w => (!KINDS[state.kind] || w[WK] === state.kind) && placeOk(w[3], w[WS], w[WC], w[1], w[2])) : WORLD; }
+function worldView() { WV = WORLD.filter(w => wMatches(w)); }
 function placed() {
-  worldView();
-  places(); render(); worldD(); showMe();
+  places(); render(); showMe();
   if (state.view === 'map') fitPlace(); else refit = placeOn();
 }
 function fitPlace() {
@@ -242,7 +244,7 @@ $('world-toggle').onchange = afterMove;
 new ResizeObserver(() => built && afterMove()).observe($('mapwrap'));
 
 /* ---- routing and events ---- */
-function render() { chips(); wall(); events(); dots(); document.querySelectorAll('.cards').forEach(hintScroll); }
+function render() { worldView(); worldD(); chips(); wall(); events(); dots(); document.querySelectorAll('.cards').forEach(hintScroll); }
 // Strips that scroll sideways get ‹ › buttons, shown only on the edge that has more; data-more names those edges.
 // The buttons are hidden from screen readers and Tab: Tab still reaches every item, and focus scrolls it into view.
 function hintScroll(strip) {
@@ -272,7 +274,7 @@ function route() {
 }
 document.addEventListener('click', e => {
   const wb = e.target.closest('button[data-w]'); if (wb) { const w = WV.find(x => x[4] === wb.dataset.w); if (w) { toMap(); fly(px(w[2]), py(w[1]), GEO.W / 40); wpop(w); } return; }
-  const k = e.target.closest('.fchip'); if (k) { state.kind = k.dataset.k; worldView(); render(); worldD(); return; }
+  const k = e.target.closest('.fchip'); if (k) { state.kind = k.dataset.k; render(); return; }
   const f = e.target.closest('[data-focus]'); if (f) { $('detail').close(); const a = byId[f.dataset.focus]; setTimeout(() => { if (!built) { buildMap(); dots(); } focus(a); }, 0); return; }
   const b = e.target.closest('button[data-id]'); if (b) { if (state.view === 'map' && b.closest('.inview')) focus(byId[b.dataset.id]); detail(b.dataset.id); }
 });
@@ -283,7 +285,8 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 
 Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos]) => {
   LOGOS = logos;
-  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = world.galleries || []; WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
+  const onWall = new Set(wallData.galleries.map(a => a.wikidata).filter(Boolean));
+  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = (world.galleries || []).filter(w => !onWall.has(w[4])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
   if (WK >= 0) for (const w of WORLD) if (w[WK] === OTHER) w[WK] = kindOf(w[0]);
   byId = Object.fromEntries(A.map(a => [a.id, a]));
   $('n-wall').textContent = A.length; $('n-countries').textContent = new Set(A.map(a => a.country)).size;
