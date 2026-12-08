@@ -187,3 +187,21 @@ dialog li .when { margin-left: auto; font-size: 12.5px; color: var(--muted); whi
 [data-more~="left"] > .more.prev, [data-more~="right"] > .more.next { visibility: visible; }
 .fb-l > .more.prev, .places > .more.prev { margin-right: -40px; } .fb-l > .more.next, .places > .more.next { margin-left: -40px; } /* cancel the strip's 6px gap */
 .cards > .more.prev { margin-right: -44px; } .cards > .more.next { margin-left: -44px; } /* and the cards' 10px gap */
+/* Wikidata places as cards, and the place photo as the dialog's hero */
+.wshelf { margin-top: 8px; }
+.wcard { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; font-size: 13px; }
+.wcard > img, .wcard .nophoto { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--tint); }
+.wcard .nophoto { display: flex; flex-direction: column; justify-content: center; padding: 12px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.wcard .nophoto b { color: var(--accent); }
+.wcard > div { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.wcard .nm { font: 700 15px/1.2 var(--display); }
+.wcard .pl { color: var(--muted); font-size: 12.5px; }
+.wcard .desc { margin: 2px 0 0; color: var(--fg); }
+.wcard .desc:empty { display: none; }
+.wcard .links { margin: auto 0 0; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; }
+.wcard .links a, .wcard .links .lnk { color: var(--accent); }
+.ask { color: var(--muted) !important; }
+dialog .photo.hero { margin: -18px -20px 14px; }
+dialog .photo.hero img { border-radius: 14px 14px 0 0; max-height: 340px; }
+dialog .photo.hero figcaption { padding: 0 20px; }
+dialog:has(.photo.hero) .close { position: absolute; top: 12px; right: 12px; z-index: 2; float: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
