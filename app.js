@@ -91,7 +91,11 @@ const node = (tag, attrs) => { const n = document.createElementNS(NS, tag); for 
 function buildMap() {
   built = true;
   const has = new Set(A.map(a => NE_NAME[a.country] || a.country));
-  const g = node('g', {});
+  const g = node('g', {}), grat = [];
+  for (let lon = -180; lon <= 180; lon += 30) grat.push(`M${px(lon)} ${py(GEO.N)}V${py(GEO.S)}`);
+  for (let lat = 60; lat >= GEO.S; lat -= 30) grat.push(`M0 ${py(lat)}H${GEO.W}`);
+  svg.append(node('rect', { class: 'sea', x: 0, y: 0, width: GEO.W, height: GEO.H }), node('path', { class: 'grat', d: grat.join(''), 'vector-effect': 'non-scaling-stroke' }), node('path', { class: 'grat eq', d: `M0 ${py(0)}H${GEO.W}`, 'vector-effect': 'non-scaling-stroke' }));
+  $('legend').innerHTML = Object.keys(KINDS).filter(k => A.some(a => a.kind === k)).map(k => `<span><i style="background:${col(k)}"></i>${esc(KINDS[k])}</span>`).join('') + (WORLD.length ? '<span><i class="wdot"></i>On Wikidata</span>' : '');
   for (const [name, d] of Object.entries(GEO.countries)) { const p = node('path', { d, class: 'land' + (has.has(name) ? ' has' : '') }); p.append(node('title', {})); p.firstChild.textContent = name; g.append(p); }
   worldPath = node('path', { class: 'w', d: '', fill: 'none', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' });
   worldPath.style.stroke = 'currentColor';
@@ -103,6 +107,8 @@ function buildMap() {
 }
 function dots() {
   if (!built) return;
+  const n = WV.length + shown().filter(a => a.lat != null).length, nc = new Set([...WV.map(w => w[3]), ...shown().map(a => a.country)]).size;
+  $('maphead').innerHTML = `<b>${n.toLocaleString()}</b><span>galleries on the map · ${nc} ${nc === 1 ? 'country' : 'countries'}</span>`;
   dotLayer.replaceChildren(...shown().filter(a => a.lat != null).map(a => { const c = node('circle', { class: 'c', cx: px(a.lon).toFixed(2), cy: py(a.lat).toFixed(2), r: 1, fill: col(a.kind), tabindex: 0, 'data-id': a.id, role: 'button', 'aria-label': `${a.name}, ${a.city}` }); return c; }));
   setVB();
 }
@@ -283,7 +289,7 @@ Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world
   $('n-wall').textContent = A.length; $('n-countries').textContent = new Set(A.map(a => a.country)).size;
   $('n-world').textContent = WORLD.length ? `${WORLD.length.toLocaleString()} as of ${world.retrieved}` : 'filled in by the weekly refresh';
   $('world-toggle').parentElement.hidden = !WORLD.length;
-  $('map-note').textContent = `Coloured dots are the ${A.filter(a => a.lat != null).length} galleries on the wall. ${WORLD.length ? `Grey dots are the ${WORLD.length.toLocaleString()} art galleries on Wikidata with a location.` : 'A grey layer with every art gallery on Wikidata appears after the weekly refresh.'} Scroll or pinch to zoom, drag to move, tap a dot to open it.`;
+  $('map-note').textContent = `Coloured dots are the ${A.filter(a => a.lat != null).length} galleries on the wall. ${WORLD.length ? `Small dots are the ${WORLD.length.toLocaleString()} art galleries on Wikidata with a location.` : 'A layer with every art gallery on Wikidata appears after the weekly refresh.'} Scroll or pinch to zoom, drag to move, tap a dot to open it.`;
   $('loading').hidden = true; places(); render(); route();
 }).catch(() => { $('loading').textContent = 'Could not load the galleries. Check your connection and reload.'; });
 

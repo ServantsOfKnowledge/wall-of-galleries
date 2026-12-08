@@ -73,16 +73,29 @@ dialog .dlg { display: block; max-width: 96px; max-height: 64px; object-fit: con
 .mapbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
 .ws { margin-left: auto; font-size: 13px; display: flex; gap: 6px; align-items: center; min-height: 34px; }
 .mapgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; padding-bottom: 10px; }
-.mapwrap { position: relative; border-radius: 10px; overflow: hidden; background: var(--sea); border: 1px solid var(--line); touch-action: none; }
+.mapwrap { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 45%, var(--sea) 55%, color-mix(in srgb, var(--accent) 9%, var(--sea))); border: 1px solid var(--line); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 60%, transparent), 0 18px 40px -28px rgba(0,0,0,.45); touch-action: none; }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; user-select: none; }
 .map.drag { cursor: grabbing; }
-.map .land { fill: var(--land); stroke: var(--bg); vector-effect: non-scaling-stroke; stroke-width: .7; }
-.map .land.has { fill: light-dark(#dcebea, #1f3434); }
-.map .w { color: light-dark(#6b7280, #9ca3af); opacity: .45; }
-.map .c { stroke: var(--bg); vector-effect: non-scaling-stroke; stroke-width: 1.4; cursor: pointer; }
+.map .sea { fill: color-mix(in srgb, var(--accent) 4%, var(--sea)); stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map .grat { fill: none; stroke: color-mix(in srgb, var(--accent) 14%, transparent); stroke-width: .8; }
+.map .grat.eq { stroke: color-mix(in srgb, var(--accent) 30%, transparent); stroke-dasharray: 4 4; }
+.map .land { fill: color-mix(in srgb, var(--fg) 5%, var(--land)); stroke: color-mix(in srgb, var(--fg) 16%, var(--land)); vector-effect: non-scaling-stroke; stroke-width: .6; transition: fill .2s; }
+.map .land:hover { fill: color-mix(in srgb, var(--accent) 10%, var(--land)); }
+.map .land.has { fill: color-mix(in srgb, var(--accent) 12%, var(--land)); }
+.map .w { color: var(--accent); opacity: .42; }
+.map .c { stroke: var(--bg); vector-effect: non-scaling-stroke; stroke-width: 1.6; cursor: pointer; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
 .map .c:hover, .map .c:focus { stroke: var(--fg); stroke-width: 2; outline: none; }
-.zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
-.zoom button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 20px; font-weight: 600; }
+.zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 6px 18px -10px rgba(0,0,0,.35); }
+.zoom button { width: 44px; height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 20px; font-weight: 500; color: var(--accent); }
+.zoom button:last-child { border-bottom: 0; } .zoom button:hover { background: var(--tint); }
+.maphead { position: absolute; left: 16px; top: 12px; pointer-events: none; display: flex; flex-direction: column; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.maphead b { font: 600 clamp(28px, 4vw, 46px)/1 var(--display); color: var(--accent); letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.maphead span { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.legend { position: absolute; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; max-width: min(460px, 60%); padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); font-size: 12px; color: var(--muted); pointer-events: none; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bg); }
+.legend i.wdot { width: 6px; height: 6px; background: var(--accent); opacity: .5; }
+@media (max-width: 760px) { .legend { display: none; } .maphead b { font-size: 26px; } }
 .pop { position: absolute; left: 8px; bottom: 8px; max-width: min(340px, calc(100% - 16px)); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; box-shadow: 0 8px 24px -12px rgba(0,0,0,.4); }
 .pop b { font-family: var(--display); font-size: 15px; }
 .inview { overflow-y: auto; background: var(--surface); border-radius: 10px; padding: 10px; }
