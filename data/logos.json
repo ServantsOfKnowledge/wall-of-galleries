@@ -8,12 +8,20 @@
 "src": "assets/logos/aag.ico"
 },
 "agnsw": {
-"from": "https://www.artgallery.nsw.gov.au/favicon.ico",
+"from": "https://icons.duckduckgo.com/ip3/www.artgallery.nsw.gov.au.ico",
 "src": "assets/logos/agnsw.ico"
+},
+"ago": {
+"from": "https://icons.duckduckgo.com/ip3/ago.ca.ico",
+"src": "assets/logos/ago.png"
 },
 "arles": {
 "from": "https://www.rencontres-arles.com/images/arles-2026-favicon@2x.png",
 "src": "assets/logos/arles.png"
+},
+"bacc": {
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_the_Bangkok_Art_and_Culture_Centre.svg/330px-Logo_of_the_Bangkok_Art_and_Culture_Centre.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/bacc.png"
 },
 "bengal": {
 "from": "https://bengalfoundation.org/wp-content/uploads/2018/03/Favicon-Black-BF-1.png",
@@ -55,6 +63,10 @@
 "from": "https://experimenter.in/usr/images/preferences/2021-experimenter-logos-for-website_experimenter-e-favicon.ico",
 "src": "assets/logos/experimenter.ico"
 },
+"foam": {
+"from": "https://icons.duckduckgo.com/ip3/www.foam.org.ico",
+"src": "assets/logos/foam.png"
+},
 "fotografiska": {
 "from": "https://www.fotografiska.com/favicon.ico",
 "src": "assets/logos/fotografiska.ico"
@@ -83,6 +95,10 @@
 "from": "https://www.istanbulmodern.org/assets/ico/apple-touch-icon.png",
 "src": "assets/logos/istanbul-modern.png"
 },
+"jehangir": {
+"from": "https://jehangirartgallery.com/public/uploads/favicon.png",
+"src": "assets/logos/jehangir.png"
+},
 "kmb": {
 "from": "https://www.kochimuzirisbiennale.org/favicon.ico?favicon.1819f692.ico",
 "src": "assets/logos/kmb.ico"
@@ -107,6 +123,10 @@
 "from": "https://lahorebiennale.org/wp-content/uploads/2024/09/cropped-LBF-Logo-Home-180x180.png",
 "src": "assets/logos/lbf.png"
 },
+"louisiana": {
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Louisiana_Museum_of_Modern_Art_logo.svg/330px-Louisiana_Museum_of_Modern_Art_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/louisiana.png"
+},
 "macaal": {
 "from": "https://macaal.org/media/site/b54b2cbabc-1782630959/macaal-logo-180x.png",
 "src": "assets/logos/macaal.png"
@@ -123,12 +143,16 @@
 "from": "https://www.mmca.go.kr/asset/images/common/favicon.ico",
 "src": "assets/logos/mmca.ico"
 },
+"moma": {
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Museum_of_Modern_Art_logo.svg/330px-Museum_of_Modern_Art_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/moma.png"
+},
 "mona": {
 "from": "https://mona.net.au/apple-icon.png?170984e6eb9136bc",
 "src": "assets/logos/mona.png"
 },
 "mori": {
-"from": "https://www.mori.art.museum/favicon.ico",
+"from": "https://icons.duckduckgo.com/ip3/www.mori.art.museum.ico",
 "src": "assets/logos/mori.ico"
 },
 "mplus": {
@@ -139,17 +163,37 @@
 "from": "https://benesse-artsite.jp/apple-touch-icon.png",
 "src": "assets/logos/naoshima.png"
 },
+"nature-morte": {
+"from": "https://naturemorte.com/frontend/assets/images/favicon.png",
+"src": "assets/logos/nature-morte.png"
+},
 "ng-london": {
-"from": "https://www.nationalgallery.org.uk/favicon.ico",
-"src": "assets/logos/ng-london.ico"
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/National_Gallery_London_logo.svg/330px-National_Gallery_London_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/ng-london.png"
+},
+"nga": {
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/National_Gallery_of_Art_logo.svg/330px-National_Gallery_of_Art_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/nga.png"
+},
+"ngc": {
+"from": "https://icons.duckduckgo.com/ip3/www.gallery.ca.ico",
+"src": "assets/logos/ngc.png"
+},
+"ngi": {
+"from": "https://icons.duckduckgo.com/ip3/www.nationalgallery.ie.ico",
+"src": "assets/logos/ngi.ico"
 },
 "ngs": {
-"from": "https://www.nationalgallery.sg/content/dam/nationalgallerysg/site-images/favicon.ico",
-"src": "assets/logos/ngs.ico"
+"from": "https://www.nationalgallery.sg/content/dam/nationalgallerysg/gallery-favicon.png",
+"src": "assets/logos/ngs.png"
 },
 "ngv": {
 "from": "https://www.ngv.vic.gov.au/wp-content/themes/NGV/favicons/apple-touch-icon.png",
 "src": "assets/logos/ngv.png"
+},
+"nubuke": {
+"from": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Nubuke_Foundation_Logo.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+"src": "assets/logos/nubuke.png"
 },
 "palais-tokyo": {
 "from": "https://palaisdetokyo.com/favicon.ico",
