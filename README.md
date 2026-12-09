@@ -2,7 +2,7 @@
 
 **The world's art galleries on one wall and one map, with the biennials, art fairs, gallery weekends and free days when anyone can walk in.**
 
-It is the companion to **[FilmFest Guide](https://omshivaprakash.github.io/filmfest-guide/)**, **[LitFest Guide](https://omshivaprakash.github.io/litfest-speaker-guide/)** and **[Wall of Archives](https://omshivaprakash.github.io/wall-of-archives/)**, and is built the same way: one static site, no account, no ads, works offline after the first visit.
+It is the companion to **[FilmFest Guide](https://omshivaprakash.github.io/filmfest-guide/)**, **[LitFest Guide](https://omshivaprakash.github.io/litfest-speaker-guide/)** and **[Wall of Archives](https://servantsofknowledge.github.io/wall-of-archives/)**, and is built the same way: one static site, no account, no ads, works offline after the first visit.
 
 ## What you can do with it
 
