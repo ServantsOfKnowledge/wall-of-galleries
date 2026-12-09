@@ -2,7 +2,7 @@ name: logos
 on:
   push:
     branches: [main]
-    paths: ['data/galleries.json', 'tools/logos.py']
+    paths: ['data/galleries.json']  # tools/logos.py changes run in the world job, after photos.py
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/logos.py
+      - run: pip install pillow && python3 tools/logos.py data/galleries.json
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
