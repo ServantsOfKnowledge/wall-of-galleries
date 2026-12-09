@@ -38,8 +38,9 @@ const shown = () => A.filter(a => matches(a));
 const nextMonth = a => { const now = new Date().getMonth() + 1, ms = a.events.map(e => e.m).filter(Boolean); return ms.length ? ms.sort((x, y) => ((x - now + 12) % 12) - ((y - now + 12) % 12))[0] : null; };
 const place = a => a.city === a.country ? esc(a.country) : `${esc(a.city)}, ${esc(a.country)}`;
 // A photo of the place from Wikimedia Commons (file name from Wikidata, via tools/photos.py); hidden if it fails to load.
-const photo = (f, hero) => f ? `<figure class="photo${hero ? ' hero' : ''}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=640" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></figcaption></figure>` : '';
-const logo = (a, cls) => LOGOS[a.id] ? `<img class="${cls}" src="${esc(LOGOS[a.id].src)}" alt="" loading="lazy">` : '';
+const photo = (f, hero) => f ? `<figure class="photo${hero ? ' hero' : ''}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=640" alt="" loading="lazy" onerror="this.parentNode?.remove()"><figcaption><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></figcaption></figure>` : '';
+const logo = (a, cls) => { const src = LOGOS[a.id]?.src || (a.logo && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(a.logo)}?width=192`);
+  return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 const ownTag = a => a.own === 'private' ? ' · private' : ' · public';
 const kindTag = k => `<span class="kindtag"><i class="dot" style="background:${col(k)}"></i>${esc(KINDS[k] || 'Gallery')}</span>`;
 
@@ -83,7 +84,7 @@ function detail(id) {
   const a = byId[id]; if (!a) return;
   const ev = a.events.map(e => `<li><span>${e.u ? `<a href="${esc(e.u)}">${esc(e.t)}</a>` : esc(e.t)}</span><span class="when">${esc(e.when || (e.m ? 'Usually ' + MONTHS[e.m - 1] : 'Any time'))}</span></li>`).join('');
   $('detail-content').innerHTML = `${logo(a, 'dlg')}${kindTag(a.kind)}<h2 id="d-name">${esc(a.name)}</h2><p class="meta">${place(a)}${a.founded ? ' · since ' + esc(a.founded) : ''}${ownTag(a)}${a.approx ? ` · on the map at ${esc(a.approx)} level` : ''}</p><p>${esc(a.about)}</p><h5 class="vh">When to visit</h5><ul>${ev}</ul>
-    <div class="links">${a.url ? `<a href="${esc(a.url)}">Official site ›</a>` : ''}<a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(a.name)}">Wikipedia ›</a>${a.lat != null ? `<a href="#map" data-focus="${esc(a.id)}">Show on map ›</a>` : ''}</div>`;
+    <div class="links">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">Official site ›</a>` : ''}<a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(a.name)}" target="_blank" rel="noopener">Wikipedia ›</a>${a.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(a.wikidata)}" target="_blank" rel="noopener">Wikidata ›</a>` : ''}${a.lat != null ? `<a href="#map" data-focus="${esc(a.id)}">Show on map ›</a>` : ''}</div>`;
   $('detail-content').insertAdjacentHTML('afterbegin', photo(a.photo, true));
   if (!a.photo) $('detail-content').querySelector('.links').insertAdjacentHTML('beforeend', ADDPHOTO);
   if (!$('detail').open) $('detail').showModal();
@@ -182,6 +183,10 @@ function wdetail(w) {
   $('detail-content').innerHTML = `${photo(w[WI], true)}${kindTag(w[WK])}<h2 id="d-name">${esc(w[0])}</h2><p class="meta">${esc([w[WC], w[WS], w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])} · from Wikidata</p><p>${esc(c?.querySelector('.desc').textContent || '')}</p>
     <div class="links">${c?.querySelector('.wp').innerHTML || ''}<a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a><button type="button" class="lnk" data-w="${esc(w[4])}">Show on map ›</button>${w[WI] ? '' : ADDPHOTO}</div>`;
   if (!$('detail').open) $('detail').showModal();
+  fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${w[4]}&property=P856&format=json&origin=*`).then(r => r.json()).then(j => {
+    const url = j.claims?.P856?.[0]?.mainsnak?.datavalue?.value, links = $('detail-content').querySelector('.links');
+    if (/^https?:\/\//.test(url || '') && links && $('detail').open && $('d-name').textContent === w[0]) links.insertAdjacentHTML('afterbegin', `<a href="${esc(url)}" target="_blank" rel="noopener">Official site ›</a>`);
+  }).catch(() => {});
 }
 // Description and Wikipedia link for each card, fetched from Wikidata 50 at a time and kept for the visit.
 const WIKI = new Map();
