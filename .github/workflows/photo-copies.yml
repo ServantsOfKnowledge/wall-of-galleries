@@ -1,0 +1,19 @@
+name: photo-copies
+on:
+  schedule: [{ cron: '29 3 * * 3' }]  # Wednesdays, after the Monday world refresh
+  push:
+    branches: [main]
+    paths: ['tools/photo_copies.py', '.github/workflows/photo-copies.yml', 'data/galleries.json']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow && python3 tools/photo_copies.py data/galleries.json
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add assets/photos data/photos.json
+          git diff --cached --quiet || (git commit -m 'Refresh photo copies' && git pull --rebase && git push)

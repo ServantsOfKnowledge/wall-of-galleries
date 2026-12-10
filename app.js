@@ -25,7 +25,7 @@ const col = k => `var(--${KINDS[k] ? k : 'gallery'})`;
 const px = lon => (lon + 180) / 360 * GEO.W, py = lat => (GEO.N - Math.max(GEO.S, Math.min(GEO.N, lat))) / (GEO.N - GEO.S) * GEO.H;
 const state = { kind: '', q: '', view: 'wall', country: '', st: '', city: '', near: null };
 let wMax = 120, WV = [], WC = -1, WS = -1, WI = -1, WK = -1, refit = false;
-let A = [], DAYS = [], WORLD = [], byId = {}, LOGOS = {};
+let A = [], DAYS = [], WORLD = [], byId = {}, LOGOS = {}, PHOTOS = {};
 
 // Place filters: wall entries carry city and state; world rows carry them in the columns named in world.fields.
 const ALIAS = { "People's Republic of China": 'China', 'Czech Republic': 'Czechia' };
@@ -42,9 +42,37 @@ const wMatches = (w, kind = state.kind) => (!kind || w[WK] === kind) && placeOk(
 const shown = () => A.filter(a => matches(a));
 const nextMonth = a => { const now = new Date().getMonth() + 1, ms = a.events.map(e => e.m).filter(Boolean); return ms.length ? ms.sort((x, y) => ((x - now + 12) % 12) - ((y - now + 12) % 12))[0] : null; };
 const place = a => a.city === a.country ? esc(a.country) : `${esc(a.city)}, ${esc(a.country)}`;
+// ---- Wikimedia Commons pictures. Straight to the thumbnail (no Special:FilePath redirect), at a width on Wikimedia's
+// standard list (others get rate-limited); if that fails, the img falls back once to Special:FilePath (data-fb).
+const md5 = s => {
+  const k = [], r = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21], b = new TextEncoder().encode(s), n = ((b.length + 8 >> 6) + 1) * 16, w = new Uint32Array(n);
+  for (let i = 0; i < 64; i++) k[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0;
+  b.forEach((x, i) => w[i >> 2] |= x << (i % 4 * 8)); w[b.length >> 2] |= 0x80 << (b.length % 4 * 8); w[n - 2] = b.length * 8;
+  let h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+  for (let o = 0; o < n; o += 16) {
+    let [a, c, d, e] = h;
+    for (let i = 0; i < 64; i++) {
+      const q = i >> 4, f = q === 0 ? (c & d) | (~c & e) : q === 1 ? (e & c) | (~e & d) : q === 2 ? c ^ d ^ e : d ^ (c | ~e), g = [i, 5 * i + 1, 3 * i + 5, 7 * i][q] % 16;
+      const t = (a + f + k[i] + w[o + g]) | 0, s2 = r[q * 4 + i % 4];
+      a = e; e = d; d = c; c = (c + ((t << s2) | (t >>> (32 - s2)))) | 0;
+    }
+    h = [h[0] + a | 0, h[1] + c | 0, h[2] + d | 0, h[3] + e | 0];
+  }
+  return h.map(v => [0, 8, 16, 24].map(sh => ((v >>> sh) & 255).toString(16).padStart(2, '0')).join('')).join('');
+};
+const commonsPage = f => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g, '_'))}`;
+function thumb(f, w) {  // w: 120, 250, 330, 500 or 960
+  const n = f.replace(/ /g, '_'), h = md5(n), e = encodeURIComponent(n), x = n.split('.').pop().toLowerCase();
+  const name = x === 'svg' ? `${w}px-${e}.png` : /^tiff?$/.test(x) ? `lossy-page1-${w}px-${e}.jpg` : /^(pdf|djvu)$/.test(x) ? `page1-${w}px-${e}.jpg` : `${w}px-${e}`;
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${e}/${name}`;
+}
+const imgSrc = (f, w) => `src="${thumb(f, w)}" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}"`;
+addEventListener('error', e => { const i = e.target; if (i.dataset?.fb) { i.src = i.dataset.fb; delete i.dataset.fb; e.stopImmediatePropagation(); } }, true);
 // A photo of the place from Wikimedia Commons (file name from Wikidata, via tools/photos.py); hidden if it fails to load.
-const photo = (f, hero) => f ? `<figure class="photo${hero ? ' hero' : ''}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=640" alt="" loading="lazy" onerror="this.parentNode?.remove()"><figcaption><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></figcaption></figure>` : '';
-const logo = (a, cls) => { const src = LOGOS[a.id]?.src || (a.logo && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(a.logo)}?width=192`);
+// Hand-picked places use the copy tools/photo_copies.py keeps in assets/photos/, credited to its author and licence.
+const photo = (f, hero) => { if (!f) return ''; const p = PHOTOS[f];
+  return `<figure class="photo${hero ? ' hero' : ''}"><img ${p ? `src="${esc(p.src)}"` : imgSrc(f, 500)} alt="" loading="lazy" onerror="this.parentNode?.remove()"><figcaption><a href="${commonsPage(f)}" target="_blank" rel="noopener">Photo: ${p ? esc([p.author, p.licence].filter(Boolean).join(', ') || 'Wikimedia Commons') : 'Wikimedia Commons'}</a></figcaption></figure>`; };
+const logo = (a, cls) => { const src = LOGOS[a.id]?.src || (a.logo && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(a.logo)}?width=250`);
   return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 const ownTag = a => a.own === 'private' ? ' · private' : ' · public';
 const kindTag = k => `<span class="kindtag"><i class="dot" style="background:${col(k)}"></i>${esc(KINDS[k] || 'Gallery')}</span>`;
@@ -178,7 +206,7 @@ function worldD() { if (built) worldPath.setAttribute('d', WV.map(w => `M${px(w[
 function wlist() {
   if (!(placeOn() || KINDS[state.kind]) || !WV.length) return '';
   const l = state.near ? [...WV].sort((x, y) => dist(x[1], x[2]) - dist(y[1], y[2])) : [...WV].sort((x, y) => x[0].localeCompare(y[0]));
-  const card = w => `<article class="wcard" data-q="${esc(w[4])}">${w[WI] ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w[WI])}?width=400" alt="" loading="lazy" onerror="this.outerHTML='<span class=nophoto></span>'">` : `<a class="nophoto" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet.<br><b>Add one on Wikimedia Commons ›</b></a>`}<div><b class="nm">${esc(w[0])}</b><span class="pl">${esc([w[WC], w[WS], state.country ? '' : w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span>${kindTag(w[WK])}<p class="desc"></p><p class="links"><span class="wp"></span>${srcA(w)} <button type="button" class="lnk" data-w="${esc(w[4])}">On the map ›</button></p></div></article>`;
+  const card = w => `<article class="wcard" data-q="${esc(w[4])}">${w[WI] ? `<img ${imgSrc(w[WI], 330)} alt="" loading="lazy" onerror="this.outerHTML='<span class=nophoto></span>'">` : `<a class="nophoto" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet.<br><b>Add one on Wikimedia Commons ›</b></a>`}<div><b class="nm">${esc(w[0])}</b><span class="pl">${esc([w[WC], w[WS], state.country ? '' : w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span>${kindTag(w[WK])}<p class="desc"></p><p class="links"><span class="wp"></span>${srcA(w)} <button type="button" class="lnk" data-w="${esc(w[4])}">On the map ›</button></p></div></article>`;
   return `<section class="wd"><h2 class="region">On the world map <small>${WV.length.toLocaleString()}</small></h2><p class="sub">Photos, descriptions and articles come from Wikimedia, and anyone can add a missing one.</p><div class="shelf wshelf">${l.slice(0, wMax).map(card).join('')}</div>${WV.length > wMax ? `<p class="sub"><button type="button" class="lnk" id="wmore">Show ${Math.min(120, WV.length - wMax)} more ›</button> Showing ${wMax} of ${WV.length.toLocaleString()}.</p>` : ''}</section>`;
 }
 const ADDPHOTO = '<a class="ask" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet. Add one ›</a>';
@@ -323,8 +351,8 @@ $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('de
 addEventListener('hashchange', route);
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
-Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/iima.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos, iima]) => {
-  LOGOS = logos;
+Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/iima.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos, iima, photos]) => {
+  LOGOS = logos; PHOTOS = photos;
   const onWall = new Set(wallData.galleries.map(a => a.wikidata).filter(Boolean));
   A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = [...(world.galleries || []), ...(iima.galleries || [])].filter(w => !onWall.has(w[4])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
   if (WK >= 0) for (const w of WORLD) if (w[WK] === OTHER) w[WK] = kindOf(w[0]);
