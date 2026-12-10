@@ -104,7 +104,7 @@
 "src": "assets/logos/istanbul-modern.png"
 },
 "jehangir": {
-"from": "https://jehangirartgallery.com/public/uploads/favicon.png",
+"from": "https://icons.duckduckgo.com/ip3/www.jehangirartgallery.com.ico",
 "src": "assets/logos/jehangir.png"
 },
 "kcp": {
@@ -244,8 +244,8 @@
 "src": "assets/logos/sg-mel.webp"
 },
 "sg-mty": {
-"from": "https://images.squarespace-cdn.com/content/62d810e1cc18bf26f53aa2e5/1658327300047-4Y8BD0FIWJ28ROKXRF7B/favicon.png?content-type=image%2Fpng",
-"src": "assets/logos/sg-mty.png"
+"from": "https://icons.duckduckgo.com/ip3/monterrey.sciencegallery.com.ico",
+"src": "assets/logos/sg-mty.webp"
 },
 "sharjah": {
 "from": "https://www.sharjahart.org/apple-touch-icon.png?v=2",
