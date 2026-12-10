@@ -144,7 +144,7 @@
 "src": "assets/logos/lwac.png"
 },
 "macaal": {
-"from": "https://macaal.org/favicon.ico",
+"from": "https://icons.duckduckgo.com/ip3/macaal.org.ico",
 "src": "assets/logos/macaal.ico"
 },
 "malba": {
@@ -237,11 +237,11 @@
 },
 "sg-blr": {
 "from": "https://images.squarespace-cdn.com/content/v1/5dc3fd8c20332b6418d95354/1573125726056-7WM3UF1GE6BZXP9QMDAE/favicon.ico",
-"src": "assets/logos/sg-blr.webp"
+"src": "assets/logos/sg-blr.png"
 },
 "sg-mel": {
 "from": "https://images.squarespace-cdn.com/content/v1/5dc2cd8defa71b41e983be85/1573049407399-JVMFIKGFV75RG7OO5V96/favicon.ico",
-"src": "assets/logos/sg-mel.png"
+"src": "assets/logos/sg-mel.webp"
 },
 "sg-mty": {
 "from": "https://icons.duckduckgo.com/ip3/monterrey.sciencegallery.com.ico",
