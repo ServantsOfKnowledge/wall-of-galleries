@@ -237,14 +237,14 @@
 },
 "sg-blr": {
 "from": "https://images.squarespace-cdn.com/content/v1/5dc3fd8c20332b6418d95354/1573125726056-7WM3UF1GE6BZXP9QMDAE/favicon.ico",
-"src": "assets/logos/sg-blr.webp"
+"src": "assets/logos/sg-blr.png"
 },
 "sg-mel": {
 "from": "https://images.squarespace-cdn.com/content/v1/5dc2cd8defa71b41e983be85/1573049407399-JVMFIKGFV75RG7OO5V96/favicon.ico",
-"src": "assets/logos/sg-mel.png"
+"src": "assets/logos/sg-mel.webp"
 },
 "sg-mty": {
-"from": "https://images.squarespace-cdn.com/content/v1/62d810e1cc18bf26f53aa2e5/1658327300047-4Y8BD0FIWJ28ROKXRF7B/favicon.ico",
+"from": "https://images.squarespace-cdn.com/content/62d810e1cc18bf26f53aa2e5/1658327300047-4Y8BD0FIWJ28ROKXRF7B/favicon.png?content-type=image%2Fpng",
 "src": "assets/logos/sg-mty.png"
 },
 "sharjah": {
