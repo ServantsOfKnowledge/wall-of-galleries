@@ -11,7 +11,7 @@ from datetime import date
 
 UA = {'User-Agent': 'wall-of-galleries-data/1.0 (open data project)', 'Accept': 'application/sparql-results+json'}
 ROOT = 'Q1007870'
-KINDS = [('photo', r'photo'), ('outdoor', r'sculpture|park|garden|outdoor|open-air'), ('artistrun', r'artist-run|artist run|cooperative|community|alternative|project space'),
+KINDS = [('science', r'science gallery|sciart'), ('photo', r'photo'), ('outdoor', r'sculpture|park|garden|outdoor|open-air'), ('artistrun', r'artist-run|artist run|cooperative|community|alternative|project space'),
          ('commercial', r'commercial|dealer|private|auction'), ('biennale', r'biennial|biennale|triennial|festival'), ('contemporary', r'contemporary|modern|kunsthalle|kunstverein'),
          ('national', r'national|public|state|municipal|city|regional|provincial|university')]
 

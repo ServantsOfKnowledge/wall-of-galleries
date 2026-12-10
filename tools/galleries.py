@@ -31,6 +31,9 @@ A = [
  ('1shanthi', '1Shanthiroad Studio/Gallery', 'artistrun', 'Bengaluru', 'India', SA, 12.9640, 77.6040, 2003, 'https://1shanthiroad.com',
   'An artist-run studio, gallery and residency in a house in Shanthinagar.',
   [E('Residencies, talks and open studios', 'tour'), SHOWS]),
+ ('sg-blr', 'Science Gallery Bengaluru', 'science', 'Bengaluru', 'India', SA, 13.0256, 77.5848, 2019, 'https://bengaluru.sciencegallery.com/',
+  'Where art and science meet for young adults: a public not-for-profit set up with the Karnataka government, IISc, NCBS and Srishti, in its own building on the Veterinary College campus in Sanjaynagar since 2023.',
+  [SHOWS, E('Free to visit', 'free'), E('Talks, workshops and late events for 15 to 25 year olds', 'tour')]),
  ('knma', 'Kiran Nadar Museum of Art', 'contemporary', 'New Delhi', 'India', SA, 28.5286, 77.2186, 2010, 'https://www.knma.in',
   'A private museum of modern and contemporary South Asian art.',
   [SHOWS, E('Walkthroughs, talks and children’s programmes', 'tour')]),
@@ -225,6 +228,9 @@ A = [
  ('malba', 'MALBA', 'contemporary', 'Buenos Aires', 'Argentina', LA, -34.5772, -58.4039, 2001, 'https://www.malba.org.ar',
   'Latin American art of the 20th century and after, from Frida Kahlo to Xul Solar.',
   [E('arteBA, in town', 'fair', 8), SHOWS]),
+ ('sg-mty', 'Science Gallery Monterrey', 'science', 'Monterrey', 'Mexico', LA, 25.6497, -100.2910, 2024, 'https://monterrey.sciencegallery.com/',
+  'Latin America’s first Science Gallery, at Tecnológico de Monterrey’s Expedition building in DistritoTec, mixing art, science and technology for young adults.',
+  [SHOWS, E('Free to visit', 'free'), E('Talks, workshops and late events for 15 to 25 year olds', 'tour')]),
 
  # Africa and the Middle East
  ('zeitz', 'Zeitz MOCAA', 'contemporary', 'Cape Town', 'South Africa', AF, -33.9077, 18.4223, 2017, 'https://zeitzmocaa.museum',
@@ -268,6 +274,9 @@ A = [
  ('ngv', 'National Gallery of Victoria', 'national', 'Melbourne', 'Australia', OC, -37.8226, 144.9689, 1861, 'https://www.ngv.vic.gov.au',
   'Australia’s oldest and most visited gallery, free to visit, with the NGV Triennial.',
   [E('NGV Triennial (every three years)', 'biennale', 12), E('Free collection displays', 'free')]),
+ ('sg-mel', 'Science Gallery Melbourne', 'science', 'Melbourne', 'Australia', OC, -37.7998, 144.9638, 2021, 'https://melbourne.sciencegallery.com/',
+  'The University of Melbourne’s art and science gallery for young adults, at Melbourne Connect in Parkville.',
+  [SHOWS, E('Free to visit', 'free'), E('Talks, workshops and late events for 15 to 25 year olds', 'tour')]),
  ('qagoma', 'Queensland Art Gallery | Gallery of Modern Art', 'contemporary', 'Brisbane', 'Australia', OC, -27.4710, 153.0170, 1895, 'https://www.qagoma.qld.gov.au',
   'Two galleries on the Brisbane River, and home of the Asia Pacific Triennial.',
   [E('Asia Pacific Triennial (every three years)', 'biennale', 11), E('Free to visit', 'free')]),
@@ -281,7 +290,7 @@ A = [
 
 # Run by a government or public body; everything else is private (foundations, trusts, companies, artists, non-profits).
 PUBLIC = {'ngma-delhi', 'ngma-blr', 'kcp', 'jehangir', 'ngs', 'mplus', 'mmca', 'gwangju', 'psa', 'tfam', 'bacc', 'gni', 'ng-london', 'tate-modern', 'ngi', 'palais-tokyo',
-          'uffizi', 'biennale-venezia', 'hamburger', 'reina-sofia', 'zacheta', 'tretyakov', 'nga', 'ago', 'ngc', 'pinacoteca', 'sang', 'dakart', 'agnsw', 'ngv', 'qagoma', 'aag', 'sharjah', 'documenta'}
+          'uffizi', 'biennale-venezia', 'hamburger', 'reina-sofia', 'zacheta', 'tretyakov', 'nga', 'ago', 'ngc', 'pinacoteca', 'sang', 'dakart', 'agnsw', 'ngv', 'qagoma', 'aag', 'sharjah', 'documenta', 'sg-blr', 'sg-mel'}
 
 # Days galleries observe everywhere.
 DAYS = [

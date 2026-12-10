@@ -1,7 +1,8 @@
 {
-const KINDS = { national: 'Public and national', contemporary: 'Modern and contemporary', biennale: 'Biennials and festivals', photo: 'Photography', outdoor: 'Sculpture parks', artistrun: 'Artist-run and community', commercial: 'Commercial galleries', gallery: 'Other galleries' };
+const KINDS = { national: 'Public and national', contemporary: 'Modern and contemporary', biennale: 'Biennials and festivals', photo: 'Photography', outdoor: 'Sculpture parks', artistrun: 'Artist-run and community', commercial: 'Commercial galleries', science: 'Science and art', gallery: 'Other galleries' };
 // Wikidata files most places under the plain class (just "gallery"); these sort them by words in their name, first match wins, accents stripped.
 const OTHER = 'gallery', NAMED = [
+  ['science', /science gallery|sciart|art ?& ?science|science ?& ?art/i],
   ['photo', /photo|foto|camera|kamera|lens/i],
   ['outdoor', /sculpture park|skulpturenpark|parco|park\b|garden|garten|jardin|jardim|outdoor|open-air|land art/i],
   ['artistrun', /artist-run|artist run|artists'|kunstlerhaus|kunstlerbund|cooperativ|co-op|collective|kollektiv|society|societ|gesellschaft|verein|association|asociacion|associazione|guild|club|community|studios|atelier|workshop|werkstatt|project space|projektraum|projects?\b|space\b|espai|espace|espacio|spazio|raum\b|\blab\b|laboratori|residenc|centre for|center for|arts centre|arts center|art centre|art center|centro de arte|kulturzentrum|cultural cent|centre culturel|centro cultural|kulturhaus|oriel/i],
