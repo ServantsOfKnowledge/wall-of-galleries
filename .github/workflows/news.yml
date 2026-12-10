@@ -1,0 +1,19 @@
+name: news
+on:
+  schedule: [{ cron: '17 1 * * *' }]   # UTC, daily (6:47 AM in India)
+  push:
+    branches: [main]
+    paths: ['tools/news.py', '.github/workflows/news.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/news.py galleries data/news.json
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/news.json
+          git diff --cached --quiet || (git commit -m 'Refresh news' && git pull --rebase && git push)
