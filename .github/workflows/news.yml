@@ -6,8 +6,6 @@ on:
     paths: ['tools/news.py', '.github/workflows/news.yml']
   workflow_dispatch:
 permissions: { contents: write }
-# one data-writing job at a time per repo, so two jobs never rebase over each other's logos/photos
-concurrency: { group: data-writes, cancel-in-progress: false }
 jobs:
   news:
     runs-on: ubuntu-latest

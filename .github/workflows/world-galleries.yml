@@ -6,7 +6,7 @@ on:
     paths: ['tools/world_galleries.py', 'tools/places.py', 'tools/photos.py', 'tools/logos.py', '.github/workflows/world-galleries.yml']
   workflow_dispatch:
 permissions: { contents: write }
-# one data-writing job at a time per repo, so two jobs never rebase over each other's logos/photos
+# logos and world jobs both rewrite the logos: run them one at a time (only these two, so a queued run is never cancelled)
 concurrency: { group: data-writes, cancel-in-progress: false }
 jobs:
   sync:

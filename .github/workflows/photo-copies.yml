@@ -6,8 +6,6 @@ on:
     paths: ['tools/photo_copies.py', '.github/workflows/photo-copies.yml', 'data/galleries.json']
   workflow_dispatch:
 permissions: { contents: write }
-# one data-writing job at a time per repo, so two jobs never rebase over each other's logos/photos
-concurrency: { group: data-writes, cancel-in-progress: false }
 jobs:
   copy:
     runs-on: ubuntu-latest
