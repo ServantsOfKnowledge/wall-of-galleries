@@ -144,8 +144,8 @@
 "src": "assets/logos/lwac.png"
 },
 "macaal": {
-"from": "https://macaal.org/media/site/b54b2cbabc-1782630959/macaal-logo-180x.png",
-"src": "assets/logos/macaal.png"
+"from": "https://icons.duckduckgo.com/ip3/macaal.org.ico",
+"src": "assets/logos/macaal.ico"
 },
 "malba": {
 "from": "https://malba.org.ar/wp-content/uploads/2025/10/malba-favicon-64x64px.png",
@@ -234,6 +234,18 @@
 "serpentine": {
 "from": "https://www.serpentinegalleries.org/content/themes/serpentine-galleries/dist/touchicons/apple-touch-icon.png",
 "src": "assets/logos/serpentine.png"
+},
+"sg-blr": {
+"from": "https://images.squarespace-cdn.com/content/v1/5dc3fd8c20332b6418d95354/1573125726056-7WM3UF1GE6BZXP9QMDAE/favicon.ico",
+"src": "assets/logos/sg-blr.webp"
+},
+"sg-mel": {
+"from": "https://images.squarespace-cdn.com/content/v1/5dc2cd8defa71b41e983be85/1573049407399-JVMFIKGFV75RG7OO5V96/favicon.ico",
+"src": "assets/logos/sg-mel.png"
+},
+"sg-mty": {
+"from": "https://images.squarespace-cdn.com/content/v1/62d810e1cc18bf26f53aa2e5/1658327300047-4Y8BD0FIWJ28ROKXRF7B/favicon.ico",
+"src": "assets/logos/sg-mty.png"
 },
 "sharjah": {
 "from": "https://www.sharjahart.org/apple-touch-icon.png?v=2",
