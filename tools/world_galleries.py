@@ -9,6 +9,10 @@ could not reach Wikidata, so the first run there is the first real test.
 import json, re, sys, time, urllib.parse, urllib.request
 from datetime import date
 
+# Closed, or no longer a place you can visit, though Wikidata does not say so yet (Om, 2026-12-10). Same list in all four walls.
+CLOSED = {'Q7433553',    # Science Gallery Dublin, closed 2022
+          'Q124618436'}  # Science Gallery Atlanta, now pop-ups only, no gallery
+
 UA = {'User-Agent': 'wall-of-galleries-data/1.0 (open data project)', 'Accept': 'application/sparql-results+json'}
 ROOT = 'Q1007870'
 KINDS = [('science', r'science gallery|sciart'), ('photo', r'photo'), ('outdoor', r'sculpture|park|garden|outdoor|open-air'), ('artistrun', r'artist-run|artist run|cooperative|community|alternative|project space'),
@@ -44,13 +48,13 @@ def main(out):
     seen = {}
     for c, label in classes.items():
         rows = sparql(f'''SELECT ?a ?aLabel ?coord ?countryLabel WHERE {{ ?a wdt:P31 wd:{c} ; wdt:P625 ?coord .
-          FILTER NOT EXISTS {{ ?a wdt:P576 [] }} OPTIONAL {{ ?a wdt:P17 ?country }}
+          FILTER NOT EXISTS {{ ?a wdt:P576|wdt:P3999 [] }} OPTIONAL {{ ?a wdt:P17 ?country }}
           SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en,mul,fr,es,de,it,pt,ru,ja,zh,hi". }} }}''')
         for b in rows:
             point = re.match(r'Point\(([-\d.eE]+) ([-\d.eE]+)\)', b['coord']['value'])
             key = qid(b['a']['value'])
             name = b.get('aLabel', {}).get('value', key)
-            if not point or key in seen or re.fullmatch(r'Q\d+', name):
+            if not point or key in seen or key in CLOSED or re.fullmatch(r'Q\d+', name):
                 continue
             seen[key] = [name, round(float(point[2]), 4), round(float(point[1]), 4), b.get('countryLabel', {}).get('value', ''), key, kind_of(label)]
         time.sleep(0.3)

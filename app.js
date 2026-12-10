@@ -44,6 +44,10 @@ const nextMonth = a => { const now = new Date().getMonth() + 1, ms = a.events.ma
 const place = a => a.city === a.country ? esc(a.country) : `${esc(a.city)}, ${esc(a.country)}`;
 // ---- Wikimedia Commons pictures. Straight to the thumbnail (no Special:FilePath redirect), at a width on Wikimedia's
 // standard list (others get rate-limited); if that fails, the img falls back once to Special:FilePath (data-fb).
+// A world row that is a hand-picked place under another name id: same name (letters only) within 30 km.
+const nm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const sameAs = places => { const at = {}; for (const a of places) if (a.lat != null) (at[nm(a.name)] ||= []).push(a);
+  return (name, lat, lon) => (at[nm(name)] || []).some(a => Math.abs(a.lat - lat) < .3 && Math.abs(a.lon - lon) < .4); };
 const md5 = s => {
   const k = [], r = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21], b = new TextEncoder().encode(s), n = ((b.length + 8 >> 6) + 1) * 16, w = new Uint32Array(n);
   for (let i = 0; i < 64; i++) k[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0;
@@ -354,7 +358,7 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/iima.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/photos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos, iima, photos]) => {
   LOGOS = logos; PHOTOS = photos;
   const onWall = new Set(wallData.galleries.map(a => a.wikidata).filter(Boolean));
-  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = [...(world.galleries || []), ...(iima.galleries || [])].filter(w => !onWall.has(w[4])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
+  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; const dup = sameAs(A); WORLD = [...(world.galleries || []), ...(iima.galleries || [])].filter(w => !onWall.has(w[4]) && !dup(w[0], w[1], w[2])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
   if (WK >= 0) for (const w of WORLD) if (w[WK] === OTHER) w[WK] = kindOf(w[0]);
   byId = Object.fromEntries(A.map(a => [a.id, a]));
   $('n-wall').textContent = A.length; $('n-countries').textContent = new Set(A.map(a => a.country)).size;
