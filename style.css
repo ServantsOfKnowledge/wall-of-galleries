@@ -205,3 +205,9 @@ dialog .photo.hero { margin: -18px -20px 14px; }
 dialog .photo.hero img { border-radius: 14px 14px 0 0; max-height: 340px; }
 dialog .photo.hero figcaption { padding: 0 20px; }
 dialog:has(.photo.hero) .close { position: absolute; top: 12px; right: 12px; z-index: 2; float: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+
+/* Servants of Knowledge footer */
+.sok { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 7px 0 max(7px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.sok .give { flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; }
+.sok .give:hover { filter: brightness(1.1); }
+@media (max-width: 760px) { .sok { padding-block: 14px; } }
