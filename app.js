@@ -11,6 +11,10 @@ const OTHER = 'gallery', NAMED = [
   ['commercial', /[Ff]ine [Aa]rts?\b|[Dd]ealer|[Aa]uction|[Ee]ditions|\bLtd\b|GmbH|\bSrl\b|\bInc\b|\+|&|^(Galerie|Galeria|Galleria|Gallerie|Galleri|Gallery|Galerija|Galerija) (\p{Lu}[\p{L}'.-]+ ?){1,3}$|^(\p{Lu}[\p{L}'.-]+ ){1,3}(Gallery|Galleries|Galerie|Galleri)$/u],
 ];
 const kindOf = n => (NAMED.find(([, re]) => re.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) || [OTHER])[0];
+// Rows from IIMA Archives' "Archives on India" list (data/iima.json, built by tools/iima.py) join the world layer; their id is iima<n>, not a Wikidata Q-id.
+const IIMA = 'https://archives.iima.ac.in/archives_on_india.html', isQ = w => /^Q\d+$/.test(w[4]);
+const from = w => isQ(w) ? 'from Wikidata' : 'from IIMA Archives on India';
+const srcA = w => isQ(w) ? `<a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a>` : `${/^https?:\/\//.test(w[9] || '') ? `<a href="${esc(w[9])}" target="_blank" rel="noopener">Official site ›</a> ` : ''}<a href="${IIMA}" target="_blank" rel="noopener">IIMA list ›</a>`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NE_NAME = { 'United States': 'United States of America', 'Vatican City': 'Vatican' };
 const ANY = [['free', 'Free to visit, and free days'], ['tour', 'Tours, talks, residencies and late openings'], ['online', 'Explore online'], ['', 'Exhibitions through the year']];
@@ -133,7 +137,7 @@ function afterMove() {
   const inside = (lat, lon) => { const x = px(lon), y = py(lat); return x >= vb.x && x <= vb.x + vb.w && y >= vb.y && y <= vb.y + vb.h; };
   const here = shown().filter(a => a.lat != null && inside(a.lat, a.lon)).sort((x, y) => x.name.localeCompare(y.name));
   const wl = $('world-toggle').checked ? WV.filter(p => inside(p[1], p[2])) : [], w = wl.length;
-  $('inview-title').textContent = `In view: ${here.length} on the wall${w ? `, ${w.toLocaleString()} on Wikidata` : ''}`;
+  $('inview-title').textContent = `In view: ${here.length} on the wall${w ? `, ${w.toLocaleString()} on the world map` : ''}`;
   $('inview').innerHTML = here.slice(0, 80).map(a => `<li><button type="button" data-id="${esc(a.id)}"><i class="dot" style="background:${col(a.kind)}"></i>${esc(a.name)}<span>${esc(a.city)}</span></button></li>`).join('') + (w <= 3000 ? wl.sort((x, y) => x[0].localeCompare(y[0])).slice(0, Math.max(0, 80 - here.length)).map(p => `<li><button type="button" data-w="${esc(p[4])}"><i class="dot wdot"></i>${esc(p[0])}<span>${esc(p[WC] || p[WS] || p[3] || '')}</span></button></li>`).join('') : '') || '<li class="empty">Zoom out or move the map.</li>';
 }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,7 +151,7 @@ function fly(x, y, w, done) {
 const toMap = () => { if (state.view !== 'map') { history.pushState(null, '', '#map'); route(); } };
 const confetti = () => {};
 const km = (la1, lo1, la2, lo2) => { const r = Math.PI / 180, h = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-const wpop = w => { $('pop').innerHTML = `${photo(w[WI])}<b>${esc(w[0])}</b><br>${esc([w[WC], w[WS], w[3]].filter(Boolean).join(', '))} · ${esc(KINDS[w[5]] || 'Gallery')} · from Wikidata<br><a href="https://www.wikidata.org/wiki/${esc(w[4])}">Open on Wikidata ›</a>`; $('pop').hidden = false; };
+const wpop = w => { $('pop').innerHTML = `${photo(w[WI])}<b>${esc(w[0])}</b><br>${esc([w[WC], w[WS], w[3]].filter(Boolean).join(', '))} · ${esc(KINDS[w[5]] || 'Gallery')} · ${from(w)}<br>${srcA(w)}`; $('pop').hidden = false; };
 const say = h => { $('place-note').innerHTML = h; };
 function showMe() { if (!built) return; const p = state.near; me.style.display = p ? '' : 'none'; if (p) { me.setAttribute('cx', px(p.lon)); me.setAttribute('cy', py(p.lat)); } }
 function nearMe() {
@@ -173,17 +177,17 @@ function worldD() { if (built) worldPath.setAttribute('d', WV.map(w => `M${px(w[
 function wlist() {
   if (!(placeOn() || KINDS[state.kind]) || !WV.length) return '';
   const l = state.near ? [...WV].sort((x, y) => dist(x[1], x[2]) - dist(y[1], y[2])) : [...WV].sort((x, y) => x[0].localeCompare(y[0]));
-  const card = w => `<article class="wcard" data-q="${esc(w[4])}">${w[WI] ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w[WI])}?width=400" alt="" loading="lazy" onerror="this.outerHTML='<span class=nophoto></span>'">` : `<a class="nophoto" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet.<br><b>Add one on Wikimedia Commons ›</b></a>`}<div><b class="nm">${esc(w[0])}</b><span class="pl">${esc([w[WC], w[WS], state.country ? '' : w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span>${kindTag(w[WK])}<p class="desc"></p><p class="links"><span class="wp"></span><a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a> <button type="button" class="lnk" data-w="${esc(w[4])}">On the map ›</button></p></div></article>`;
-  return `<section class="wd"><h2 class="region">On Wikidata <small>${WV.length.toLocaleString()}</small></h2><p class="sub">Photos, descriptions and articles come from Wikimedia, and anyone can add a missing one.</p><div class="shelf wshelf">${l.slice(0, wMax).map(card).join('')}</div>${WV.length > wMax ? `<p class="sub"><button type="button" class="lnk" id="wmore">Show ${Math.min(120, WV.length - wMax)} more ›</button> Showing ${wMax} of ${WV.length.toLocaleString()}.</p>` : ''}</section>`;
+  const card = w => `<article class="wcard" data-q="${esc(w[4])}">${w[WI] ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(w[WI])}?width=400" alt="" loading="lazy" onerror="this.outerHTML='<span class=nophoto></span>'">` : `<a class="nophoto" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet.<br><b>Add one on Wikimedia Commons ›</b></a>`}<div><b class="nm">${esc(w[0])}</b><span class="pl">${esc([w[WC], w[WS], state.country ? '' : w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])}</span>${kindTag(w[WK])}<p class="desc"></p><p class="links"><span class="wp"></span>${srcA(w)} <button type="button" class="lnk" data-w="${esc(w[4])}">On the map ›</button></p></div></article>`;
+  return `<section class="wd"><h2 class="region">On the world map <small>${WV.length.toLocaleString()}</small></h2><p class="sub">Photos, descriptions and articles come from Wikimedia, and anyone can add a missing one.</p><div class="shelf wshelf">${l.slice(0, wMax).map(card).join('')}</div>${WV.length > wMax ? `<p class="sub"><button type="button" class="lnk" id="wmore">Show ${Math.min(120, WV.length - wMax)} more ›</button> Showing ${wMax} of ${WV.length.toLocaleString()}.</p>` : ''}</section>`;
 }
 const ADDPHOTO = '<a class="ask" href="https://commons.wikimedia.org/wiki/Special:UploadWizard" target="_blank" rel="noopener">No photo yet. Add one ›</a>';
 // A Wikidata place opened from its card: the same dialog as the wall, with what Wikidata and Wikipedia know.
 function wdetail(w) {
   const c = document.querySelector(`.wcard[data-q="${w[4]}"]`);
-  $('detail-content').innerHTML = `${photo(w[WI], true)}${kindTag(w[WK])}<h2 id="d-name">${esc(w[0])}</h2><p class="meta">${esc([w[WC], w[WS], w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])} · from Wikidata</p><p>${esc(c?.querySelector('.desc').textContent || '')}</p>
-    <div class="links">${c?.querySelector('.wp').innerHTML || ''}<a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a><button type="button" class="lnk" data-w="${esc(w[4])}">Show on map ›</button>${w[WI] ? '' : ADDPHOTO}</div>`;
+  $('detail-content').innerHTML = `${photo(w[WI], true)}${kindTag(w[WK])}<h2 id="d-name">${esc(w[0])}</h2><p class="meta">${esc([w[WC], w[WS], w[3]].filter(Boolean).join(', '))}${kmTag(w[1], w[2])} · ${from(w)}</p><p>${esc(c?.querySelector('.desc').textContent || '')}</p>
+    <div class="links">${c?.querySelector('.wp').innerHTML || ''}${srcA(w)}<button type="button" class="lnk" data-w="${esc(w[4])}">Show on map ›</button>${w[WI] ? '' : ADDPHOTO}</div>`;
   if (!$('detail').open) $('detail').showModal();
-  fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${w[4]}&property=P856&format=json&origin=*`).then(r => r.json()).then(j => {
+  if (isQ(w)) fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${w[4]}&property=P856&format=json&origin=*`).then(r => r.json()).then(j => {
     const url = j.claims?.P856?.[0]?.mainsnak?.datavalue?.value, links = $('detail-content').querySelector('.links');
     if (/^https?:\/\//.test(url || '') && links && $('detail').open && $('d-name').textContent === w[0]) links.insertAdjacentHTML('afterbegin', `<a href="${esc(url)}" target="_blank" rel="noopener">Official site ›</a>`);
   }).catch(() => {});
@@ -195,7 +199,7 @@ function wiki() {
     c.querySelector('.desc').textContent = d.desc;
     c.querySelector('.wp').innerHTML = d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">Wikipedia ›</a> ` : `<a class="ask" href="https://en.wikipedia.org/wiki/Wikipedia:Article_wizard" target="_blank" rel="noopener">No Wikipedia article yet. Write one ›</a> `; };
   cards.forEach(fill);
-  const need = cards.map(c => c.dataset.q).filter(q => !WIKI.has(q));
+  const need = cards.map(c => c.dataset.q).filter(q => /^Q\d+$/.test(q) && !WIKI.has(q));
   for (let i = 0; i < need.length; i += 50) {
     const ids = need.slice(i, i + 50); ids.forEach(q => WIKI.set(q, null));
     fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=descriptions|sitelinks/urls&languages=en&languagefallback=1&format=json&origin=*`).then(r => r.json()).then(j => {
@@ -318,10 +322,10 @@ $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('de
 addEventListener('hashchange', route);
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
-Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos]) => {
+Promise.all([fetch('data/galleries.json').then(r => r.json()), fetch('data/world-galleries.json').then(r => r.ok ? r.json() : { galleries: [] }).catch(() => ({ galleries: [] })), fetch('data/logos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/iima.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([wallData, world, logos, iima]) => {
   LOGOS = logos;
   const onWall = new Set(wallData.galleries.map(a => a.wikidata).filter(Boolean));
-  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = (world.galleries || []).filter(w => !onWall.has(w[4])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
+  A = wallData.galleries.map(a => ({ ...a, events: a.events || [] })); DAYS = wallData.days || []; WORLD = [...(world.galleries || []), ...(iima.galleries || [])].filter(w => !onWall.has(w[4])); WV = WORLD; WC = (world.fields || []).indexOf('city'); WS = (world.fields || []).indexOf('state'); WI = (world.fields || []).indexOf('image'); WK = (world.fields || []).indexOf('kind');
   if (WK >= 0) for (const w of WORLD) if (w[WK] === OTHER) w[WK] = kindOf(w[0]);
   byId = Object.fromEntries(A.map(a => [a.id, a]));
   $('n-wall').textContent = A.length; $('n-countries').textContent = new Set(A.map(a => a.country)).size;
