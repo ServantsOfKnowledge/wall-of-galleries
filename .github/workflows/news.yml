@@ -6,14 +6,17 @@ on:
     paths: ['tools/news.py', '.github/workflows/news.yml']
   workflow_dispatch:
 permissions: { contents: write }
+# one data-writing job at a time per repo, so two jobs never rebase over each other's logos/photos
+concurrency: { group: data-writes, cancel-in-progress: false }
 jobs:
   news:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }  # latest branch head, not the commit that queued this run
       - run: python3 tools/news.py galleries data/news.json
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/news.json
-          git diff --cached --quiet || (git commit -m 'Refresh news' && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m 'Refresh news' && git pull --rebase -X theirs && git push)
