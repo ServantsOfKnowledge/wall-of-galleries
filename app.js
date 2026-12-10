@@ -340,5 +340,8 @@ setInterval(() => { swap.classList.add('out'); setTimeout(() => { swap.textConte
 // On phones the brand row scrolls away and the tabs and chips stay pinned.
 const pin = () => { document.querySelector('.fbar').style.top = matchMedia('(max-width: 760px)').matches ? -(document.querySelector('.brand').offsetHeight + 6) + 'px' : ''; };
 addEventListener('resize', pin); pin();
+// Phones: the name, search and tabs stay on top while scrolling; the filter rows below them scroll away (see .fbar in style.css).
+{ const brand = document.querySelector('.fbar .brand'), tabs = document.querySelector('.fbar .tabs');
+  new ResizeObserver(() => { tabs.style.top = `${brand.offsetHeight}px`; }).observe(brand); }
 if ('serviceWorker' in navigator && window.top === window && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

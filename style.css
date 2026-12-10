@@ -142,7 +142,11 @@ dialog li .when { margin-left: auto; font-size: 12.5px; color: var(--muted); whi
 @media (max-width: 760px) {
   html, body { height: auto; overflow: visible; }
   .app { height: auto; display: block; }
-  .fbar { position: sticky; z-index: 5; background: var(--bg); }
+  .fbar { display: contents; }  /* so .brand and .tabs can stick to the page, not to the header box */
+  .fbar > .brand, .fbar > .tabs { position: sticky; z-index: 6; background: var(--bg); }
+  .fbar > .brand { top: 0; padding-top: max(8px, env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
+  .fbar > .tabs { margin-bottom: 6px; }
+  .fbar > .fb-l, .fbar > .places { margin-bottom: 6px; }
   .view { display: block; }
   .scroll-y { overflow: visible; }
   .top { padding-top: 8px; }
