@@ -342,7 +342,9 @@ function route() {
   if (state.view === 'map' && !built) { buildMap(); dots(); }
   if (state.view === 'map') afterMove();
   if (state.view === 'map' && refit) { refit = false; fitPlace(); }
-  if (open) detail(open); else if ($('detail').open) $('detail').close();
+  // #q-Q123: a place by its Wikidata id, as the sister walls link to it (hand-picked first, else the world layer)
+  const q = h.startsWith('q-') && h.slice(2), qa = q && A.find(a => a.wikidata === q), qw = q && !qa && WORLD.find(w => w[4] === q);
+  if (open) detail(open); else if (qa) detail(qa.id); else if (qw) wdetail(qw); else if ($('detail').open) $('detail').close();
 }
 document.addEventListener('click', e => {
   const wb = e.target.closest('button[data-w]'); if (wb) { const w = WV.find(x => x[4] === wb.dataset.w); if (w) { $('detail').close(); toMap(); fly(px(w[2]), py(w[1]), GEO.W / 40); wpop(w); } return; }
